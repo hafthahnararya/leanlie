@@ -9,7 +9,8 @@ import { toast } from '../components/Toaster'
 import useStoredState from '../hooks/useStoredState'
 import { KEYS, SEED, DEFAULT_GOALS } from '../data/seed'
 import { clearAll } from '../lib/storage'
-import { signOut } from '../lib/session'
+import { currentAccount, signOut } from '../lib/session'
+import { downloadAccountsCsv, listAccounts } from '../lib/accounts'
 import { macroCalories } from '../lib/nutrition'
 import { kcal } from '../lib/format'
 
@@ -73,6 +74,8 @@ export default function Settings() {
   const [settings, setSettings] = useStoredState(KEYS.settings, SEED.settings)
   const [confirm, setConfirm] = useState(null) // 'logout' | 'reset'
   const { goals, profile, reminders } = settings
+  const account = currentAccount()
+  const accountCount = listAccounts().length
 
   const setGoal = (key, value) => setSettings({ ...settings, goals: { ...goals, [key]: value } })
   const setProfile = (changes) => setSettings({ ...settings, profile: { ...profile, ...changes } })
@@ -178,8 +181,26 @@ export default function Settings() {
         </Card>
 
         <Card>
+          <CardTitle title="Account" subtitle="Accounts are saved in this browser only" />
+          {account && (
+            <p className="mb-3 text-sm">
+              Signed in as <b>{account.name}</b> <span className="text-muted">({account.email})</span>
+            </p>
+          )}
+          <p className="mb-3 text-sm text-muted">
+            {accountCount} {accountCount === 1 ? 'account' : 'accounts'} on this browser. While the dev server runs, they’re also copied to{' '}
+            <code className="rounded bg-paper px-1 font-semibold">data/accounts.csv</code>. Passwords are saved as hashes, never as typed.
+          </p>
+          <Button variant="ghost" size="sm" onClick={downloadAccountsCsv}>
+            Download accounts (.csv)
+          </Button>
+        </Card>
+
+        <Card>
           <CardTitle title="Demo data" subtitle="Everything is stored in this browser only" />
-          <p className="mb-3 text-sm text-muted">Resetting clears your recipes, batches, logs and settings, then loads the sample data again.</p>
+          <p className="mb-3 text-sm text-muted">
+            Resetting clears your recipes, batches, logs and settings, then loads the sample data again. Accounts are kept.
+          </p>
           <Button variant="dangerOutline" size="sm" onClick={() => setConfirm('reset')}>
             Reset demo data
           </Button>

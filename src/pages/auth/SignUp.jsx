@@ -4,6 +4,7 @@ import { Button, cx } from '../../components/ui'
 import { KEYS, SEED } from '../../data/seed'
 import { load, save } from '../../lib/storage'
 import { signIn } from '../../lib/session'
+import { createAccount, findAccount, socialAccount } from '../../lib/accounts'
 import AuthShell, { AuthField, PasswordField, SocialSignIn, PROVIDER_NAMES, isEmail } from './AuthShell'
 
 // Rough strength meter: length plus a mix of character types.
@@ -24,12 +25,18 @@ const STRENGTH = [
   { label: 'Strong', bar: 'bg-pine-700', text: 'text-pine-700' },
 ]
 
-// Prototype only: the name goes into your profile and the email is remembered for Sign in.
-// The password is checked here and never stored.
+// Puts the account's name into the profile shown around the app.
+function putNameInProfile(name) {
+  const settings = load(KEYS.settings, SEED.settings)
+  save(KEYS.settings, { ...settings, profile: { ...settings.profile, name } })
+}
+
+// Creates a local account (see lib/accounts.js), signs it in and opens the dashboard.
 export default function SignUp() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', agree: false })
   const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
   const set = (key) => (e) => {
     setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
     if (errors[key]) setErrors({ ...errors, [key]: undefined })
@@ -37,27 +44,32 @@ export default function SignUp() {
 
   const level = strength(form.password)
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const next = {}
     if (!form.name.trim()) next.name = 'Tell us what to call you'
     if (!isEmail(form.email)) next.email = 'Enter a valid email address'
+    else if (findAccount(form.email)) next.email = 'This email already has an account. Sign in instead?'
     if (form.password.length < 8) next.password = 'Use at least 8 characters'
     if (!form.agree) next.agree = 'Please accept the terms to continue'
     setErrors(next)
     if (Object.keys(next).length) return
 
-    const name = form.name.trim()
-    save(KEYS.account, { name, email: form.email.trim() })
-    const settings = load(KEYS.settings, SEED.settings)
-    save(KEYS.settings, { ...settings, profile: { ...settings.profile, name } })
-
-    signIn('email')
-    navigate('/', { replace: true, state: { toast: `Welcome to Leanlie, ${name}` } })
+    setBusy(true)
+    try {
+      const account = await createAccount(form)
+      putNameInProfile(account.name)
+      signIn(account)
+      navigate('/', { replace: true, state: { toast: `Welcome to Leanlie, ${account.name}` } })
+    } catch (err) {
+      setBusy(false)
+      setErrors({ email: err.message === 'EMAIL_TAKEN' ? 'This email already has an account. Sign in instead?' : 'Couldn’t create the account. Try again.' })
+    }
   }
 
   const socialSignUp = (provider) => {
-    signIn(provider)
+    const account = socialAccount(provider)
+    signIn(account)
     navigate('/', { replace: true, state: { toast: `Signed up with ${PROVIDER_NAMES[provider]}` } })
   }
 
@@ -120,8 +132,8 @@ export default function SignUp() {
           {errors.agree && <span className="text-[13px] font-semibold text-danger">{errors.agree}</span>}
         </div>
 
-        <Button type="submit" className="mt-1 w-full py-3">
-          Create account
+        <Button type="submit" className="mt-1 w-full py-3" disabled={busy}>
+          {busy ? 'Creating account…' : 'Create account'}
         </Button>
       </form>
 

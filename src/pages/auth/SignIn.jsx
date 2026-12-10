@@ -2,33 +2,41 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui'
 import { toast } from '../../components/Toaster'
-import { KEYS } from '../../data/seed'
-import { load } from '../../lib/storage'
-import { signIn } from '../../lib/session'
+import { checkPassword, socialAccount } from '../../lib/accounts'
+import { lastEmail, signIn } from '../../lib/session'
 import AuthShell, { AuthField, PasswordField, SocialSignIn, PROVIDER_NAMES, isEmail } from './AuthShell'
 
-// Prototype only: there is no server, so any valid email and password signs you in,
-// and Google / Apple sign you in straight away. Passwords are never stored.
+// Checks the email and password against the local accounts (see lib/accounts.js).
+// Google / Apple sign in to a demo account for that provider.
 export default function SignIn() {
   const navigate = useNavigate()
-  const account = load(KEYS.account, null)
-  const [email, setEmail] = useState(account?.email ?? '')
+  const [email, setEmail] = useState(lastEmail)
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
 
-  const enter = (provider, message) => {
-    signIn(provider)
+  const enter = (account, message) => {
+    signIn(account)
     navigate('/', { replace: true, state: { toast: message } })
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const next = {}
     if (!isEmail(email)) next.email = 'Enter a valid email address'
     if (!password) next.password = 'Enter your password'
     setErrors(next)
     if (Object.keys(next).length) return
-    enter('email', account?.name ? `Welcome back, ${account.name}` : 'Welcome back')
+
+    setBusy(true)
+    const account = await checkPassword(email, password)
+    if (!account) {
+      setBusy(false)
+      // Same message either way, so the form doesn't reveal which emails have accounts.
+      setErrors({ form: 'Wrong email or password' })
+      return
+    }
+    enter(account, `Welcome back, ${account.name}`)
   }
 
   return (
@@ -45,6 +53,11 @@ export default function SignIn() {
       }
     >
       <form className="grid gap-4" onSubmit={submit} noValidate>
+        {errors.form && (
+          <p role="alert" className="rounded-xl bg-blush-100 px-3 py-2.5 text-sm font-bold text-berry">
+            {errors.form}
+          </p>
+        )}
         <AuthField
           id="signin-email"
           label="Email"
@@ -54,7 +67,7 @@ export default function SignIn() {
           value={email}
           onChange={(e) => {
             setEmail(e.target.value)
-            setErrors({ ...errors, email: undefined })
+            setErrors({ ...errors, email: undefined, form: undefined })
           }}
           error={errors.email}
         />
@@ -65,12 +78,12 @@ export default function SignIn() {
           value={password}
           onChange={(e) => {
             setPassword(e.target.value)
-            setErrors({ ...errors, password: undefined })
+            setErrors({ ...errors, password: undefined, form: undefined })
           }}
           error={errors.password}
         />
-        <Button type="submit" className="mt-1 w-full py-3">
-          Sign in
+        <Button type="submit" className="mt-1 w-full py-3" disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in'}
         </Button>
         <button
           type="button"
@@ -81,7 +94,7 @@ export default function SignIn() {
         </button>
       </form>
 
-      <SocialSignIn onPick={(provider) => enter(provider, `Signed in with ${PROVIDER_NAMES[provider]}`)} />
+      <SocialSignIn onPick={(provider) => enter(socialAccount(provider), `Signed in with ${PROVIDER_NAMES[provider]}`)} />
     </AuthShell>
   )
 }

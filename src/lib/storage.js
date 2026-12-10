@@ -20,8 +20,8 @@ export function save(key, value) {
   }
 }
 
-// Keeps you signed in, so "Reset demo data" doesn't also log you out.
-const KEEP_ON_RESET = [PREFIX + 'session']
+// "Reset demo data" resets recipes, logs and settings, but keeps accounts and who is signed in.
+const KEEP_ON_RESET = ['session', 'accounts', 'last-email'].map((key) => PREFIX + key)
 
 export function clearAll() {
   try {
