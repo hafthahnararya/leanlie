@@ -144,8 +144,10 @@ export default function Recipes() {
                         <IconButton icon="edit" size={18} onClick={() => setEditingId(recipe.id)} aria-label="Edit name and servings" />
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Tag>{recipe.servings} servings</Tag>
-                        <Tag tone="green">{kcal(totals.kcal / recipe.servings)} kcal / serving</Tag>
+                        <Tag>{plural(recipe.servings, 'serving')}</Tag>
+                        <Tag tone="green">
+                          {!recipe.items.length && recipe.estimate ? `~${kcal(recipe.estimate.kcal)}` : kcal(totals.kcal / recipe.servings)} kcal / serving
+                        </Tag>
                         <Tag>{plural(recipe.items.length, 'ingredient')}</Tag>
                       </div>
                     </>
@@ -197,7 +199,7 @@ export default function Recipes() {
                 ))}
                 {!recipe.items.length && (
                   <EmptyState
-                    title="No ingredients yet"
+                    title={recipe.estimate ? `About ${kcal(recipe.estimate.kcal)} kcal per serving` : 'No ingredients yet'}
                     action={
                       <div className="flex flex-wrap justify-center gap-2">
                         {QUICK_ADD.map((id) => (
@@ -209,7 +211,9 @@ export default function Recipes() {
                       </div>
                     }
                   >
-                    Search above, or start with one of these.
+                    {recipe.estimate
+                      ? 'Estimated from your scan. Add the ingredients you used and weigh the pot for an exact count.'
+                      : 'Search above, or start with one of these.'}
                   </EmptyState>
                 )}
               </div>

@@ -38,7 +38,7 @@ export default function RecipeList({ recipes, onCreate }) {
             <span className="grid min-w-0 gap-px">
               <b className="truncate text-sm font-extrabold">{r.name}</b>
               <span className="text-[13px] text-muted tabular-nums">
-                {r.cookedWeight ? `${kcal(per100g(r).kcal)} kcal / 100 g` : 'Not weighed yet'}
+                {r.cookedWeight ? `${kcal(per100g(r).kcal)} kcal / 100 g` : r.estimate ? `~${kcal(r.estimate.kcal)} kcal / serving` : 'Not weighed yet'}
               </span>
             </span>
           </NavLink>

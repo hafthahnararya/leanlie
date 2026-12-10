@@ -9,6 +9,8 @@ import useStoredState from '../hooks/useStoredState'
 import { currentTime, today } from '../lib/dates'
 import { kcal } from '../lib/format'
 import { makeId } from '../lib/storage'
+import { newRecipe } from '../lib/recipes'
+import { toast } from '../components/Toaster'
 
 const PORTIONS = [
   { amount: 0.5, label: '½ serving' },
@@ -20,6 +22,8 @@ const PORTIONS = [
 export default function Scan() {
   const navigate = useNavigate()
   const [logs, setLogs] = useStoredState(KEYS.logs, SEED.logs)
+  const [recipes, setRecipes] = useStoredState(KEYS.recipes, SEED.recipes)
+  const [saved, setSaved] = useStoredState(KEYS.savedDiscover, SEED.savedDiscover)
   const [photo, setPhoto] = useState(null)
   const [scanning, setScanning] = useState(false)
   const [guesses, setGuesses] = useState([])
@@ -51,6 +55,18 @@ export default function Scan() {
     carbs: dish.carbs * portion,
     fat: dish.fat * portion,
     grams: dish.grams * portion,
+  }
+
+  const savedId = dish && saved[dish.id] && recipes.some((r) => r.id === saved[dish.id]) ? saved[dish.id] : null
+
+  const saveRecipe = () => {
+    const recipe = {
+      ...newRecipe(dish.name, dish.servings, dish.image),
+      estimate: { kcal: dish.kcal, protein: dish.protein, carbs: dish.carbs, fat: dish.fat },
+    }
+    setRecipes([...recipes, recipe])
+    setSaved({ ...saved, [dish.id]: recipe.id })
+    toast(`${dish.name} saved to your recipes`)
   }
 
   const logIt = () => {
@@ -152,10 +168,21 @@ export default function Scan() {
                 <Icon name="check" size={18} />
                 Log to today
               </Button>
-              <Button variant="ghost" onClick={reset}>
-                Try another photo
-              </Button>
+              {savedId ? (
+                <Button variant="white" className="border-[1.5px] border-line" onClick={() => navigate(`/recipes/${savedId}`)}>
+                  <Icon name="book" size={18} />
+                  Open recipe
+                </Button>
+              ) : (
+                <Button variant="pink" onClick={saveRecipe}>
+                  <Icon name="plus" size={18} />
+                  Save recipe
+                </Button>
+              )}
             </div>
+            <Button variant="ghost" size="sm" className="justify-self-start" onClick={reset}>
+              Try another photo
+            </Button>
             <p className="text-xs text-muted">Prototype: the dish guess is simulated, so always check it.</p>
           </Card>
         ) : (

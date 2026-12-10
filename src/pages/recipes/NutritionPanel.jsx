@@ -3,10 +3,18 @@ import Icon from '../../components/Icon'
 import MacroSplit from '../../components/MacroSplit'
 import { Button, Card, Field, StepNumber, inputClass } from '../../components/ui'
 import { per100g, recipeRawWeight, recipeTotals } from '../../lib/nutrition'
-import { kcal } from '../../lib/format'
+import { kcal, plural } from '../../lib/format'
 
 export default function NutritionPanel({ recipe, onChange, onCook }) {
-  const totals = recipeTotals(recipe)
+  const estimate = !recipe.items.length && recipe.estimate
+  const totals = estimate
+    ? {
+        kcal: estimate.kcal * recipe.servings,
+        protein: estimate.protein * recipe.servings,
+        carbs: estimate.carbs * recipe.servings,
+        fat: estimate.fat * recipe.servings,
+      }
+    : recipeTotals(recipe)
   const [gross, setGross] = useState(recipe.cookedWeight ? String(recipe.cookedWeight + recipe.potWeight) : '')
 
   const updateGross = (value) => {
@@ -33,7 +41,7 @@ export default function NutritionPanel({ recipe, onChange, onCook }) {
         <span className="text-base font-bold text-muted"> kcal</span>
       </div>
       <p className="text-sm text-muted tabular-nums">
-        {kcal(totals.kcal)} kcal in the whole pot, {recipe.servings} servings
+        {estimate ? 'Estimated from your scan' : `${kcal(totals.kcal)} kcal in the whole pot, ${plural(recipe.servings, 'serving')}`}
       </p>
 
       <MacroSplit protein={totals.protein} carbs={totals.carbs} fat={totals.fat} showGrams />
