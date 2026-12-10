@@ -1,16 +1,21 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Icon from './Icon'
 import Mascot from './Mascot'
-import Toaster from './Toaster'
+import Toaster, { toast } from './Toaster'
+import Tour from './Tour'
 import { cx } from './ui'
 import useRouteToast from '../hooks/useRouteToast'
+import { updateAccount } from '../lib/accounts'
+import { currentAccount } from '../lib/session'
 
+// `tour` matches the data-tour targets in Tour.jsx.
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: 'home', end: true },
-  { to: '/discover', label: 'Find recipes', icon: 'search' },
-  { to: '/recipes', label: 'Recipes', icon: 'book' },
-  { to: '/chef', label: 'Chef AI', icon: 'chat' },
-  { to: '/batches', label: 'Batches', icon: 'pot' },
+  { to: '/', label: 'Dashboard', icon: 'home', end: true, tour: 'nav-dashboard' },
+  { to: '/discover', label: 'Find recipes', icon: 'search', tour: 'nav-discover' },
+  { to: '/recipes', label: 'Recipes', icon: 'book', tour: 'nav-recipes' },
+  { to: '/chef', label: 'Chef AI', icon: 'chat', tour: 'nav-chef' },
+  { to: '/batches', label: 'Batches', icon: 'pot', tour: 'nav-batches' },
 ]
 
 const linkClass = ({ isActive }) =>
@@ -22,6 +27,19 @@ const linkClass = ({ isActive }) =>
 export default function Layout() {
   // Sign in / Sign up hand over their welcome message in route state.
   useRouteToast()
+  const { pathname } = useLocation()
+
+  // The tutorial runs once per account, on the dashboard, right after onboarding
+  // (Settings → Replay tutorial clears tutorialDoneAt). Read fresh on every render/route change.
+  const [, refresh] = useState(0)
+  const account = currentAccount()
+  const showTour = pathname === '/' && account && !account.tutorialDoneAt
+
+  const finishTour = () => {
+    updateAccount(account.id, { tutorialDoneAt: new Date().toISOString() })
+    refresh((n) => n + 1)
+    toast(`You’re all set${account.name ? `, ${account.name.split(' ')[0]}` : ''}. Happy cooking!`)
+  }
 
   return (
     <div className="grid min-h-dvh grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
@@ -35,14 +53,14 @@ export default function Layout() {
 
         <nav className="flex flex-wrap gap-1 md:flex-col" aria-label="Main">
           {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
+            <NavLink key={item.to} to={item.to} end={item.end} data-tour={item.tour} className={linkClass}>
               <Icon name={item.icon} />
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <NavLink to="/settings" className={(state) => cx(linkClass(state), 'md:mt-auto')}>
+        <NavLink to="/settings" data-tour="nav-settings" className={(state) => cx(linkClass(state), 'md:mt-auto')}>
           <Icon name="gear" />
           Settings
         </NavLink>
@@ -54,6 +72,7 @@ export default function Layout() {
         </div>
       </main>
 
+      {showTour && <Tour onDone={finishTour} />}
       <Toaster />
     </div>
   )

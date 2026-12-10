@@ -66,6 +66,14 @@ export async function checkPassword(email, password) {
   return (await hashPassword(password, account.salt)) === account.passwordHash ? account : null
 }
 
+// Merges changes into one account (e.g. onboarding answers, tutorial done) and re-syncs the CSV.
+export function updateAccount(id, changes) {
+  let updated = null
+  const next = listAccounts().map((a) => (a.id === id ? (updated = { ...a, ...changes }) : a))
+  saveAccounts(next)
+  return updated
+}
+
 // Google / Apple are simulated: each provider gets one demo account, made on first use.
 const DEMO_SOCIAL = {
   google: { name: 'Google user', email: 'demo.google@leanlie.local' },
@@ -91,15 +99,23 @@ export function socialAccount(provider) {
 
 // ---- CSV copy ----
 
-const CSV_COLUMNS = ['id', 'name', 'email', 'provider', 'createdAt', 'passwordHash', 'salt']
+// Onboarding answers sit in account.profile; they get their own columns too.
+const CSV_COLUMNS = [
+  'id', 'name', 'email', 'provider', 'createdAt',
+  'goal', 'sex', 'age', 'heightCm', 'weightKg', 'goalWeightKg', 'activity', 'cooking', 'dailyKcal',
+  'onboardedAt', 'tutorialDoneAt', 'passwordHash', 'salt',
+]
 
 const csvCell = (value) => {
-  const text = String(value ?? '')
+  const text = Array.isArray(value) ? value.join('; ') : String(value ?? '')
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
 export function accountsToCsv(accounts = listAccounts()) {
-  const rows = accounts.map((a) => CSV_COLUMNS.map((c) => csvCell(a[c])).join(','))
+  const rows = accounts.map((a) => {
+    const flat = { ...a, ...a.profile }
+    return CSV_COLUMNS.map((c) => csvCell(flat[c])).join(',')
+  })
   return [CSV_COLUMNS.join(','), ...rows].join('\r\n') + '\r\n'
 }
 

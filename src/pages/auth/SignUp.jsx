@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, cx } from '../../components/ui'
-import { KEYS, SEED } from '../../data/seed'
-import { load, save } from '../../lib/storage'
 import { signIn } from '../../lib/session'
 import { createAccount, findAccount, socialAccount } from '../../lib/accounts'
 import AuthShell, { AuthField, PasswordField, SocialSignIn, PROVIDER_NAMES, isEmail } from './AuthShell'
@@ -25,13 +23,7 @@ const STRENGTH = [
   { label: 'Strong', bar: 'bg-pine-700', text: 'text-pine-700' },
 ]
 
-// Puts the account's name into the profile shown around the app.
-function putNameInProfile(name) {
-  const settings = load(KEYS.settings, SEED.settings)
-  save(KEYS.settings, { ...settings, profile: { ...settings.profile, name } })
-}
-
-// Creates a local account (see lib/accounts.js), signs it in and opens the dashboard.
+// Creates a local account (see lib/accounts.js), signs it in and starts onboarding.
 export default function SignUp() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', agree: false })
@@ -58,9 +50,8 @@ export default function SignUp() {
     setBusy(true)
     try {
       const account = await createAccount(form)
-      putNameInProfile(account.name)
       signIn(account)
-      navigate('/', { replace: true, state: { toast: `Welcome to Leanlie, ${account.name}` } })
+      navigate('/onboarding', { replace: true })
     } catch (err) {
       setBusy(false)
       setErrors({ email: err.message === 'EMAIL_TAKEN' ? 'This email already has an account. Sign in instead?' : 'Couldn’t create the account. Try again.' })
@@ -70,7 +61,11 @@ export default function SignUp() {
   const socialSignUp = (provider) => {
     const account = socialAccount(provider)
     signIn(account)
-    navigate('/', { replace: true, state: { toast: `Signed up with ${PROVIDER_NAMES[provider]}` } })
+    // New demo accounts go through onboarding; ones that already did it land on the dashboard.
+    navigate(account.onboardedAt ? '/' : '/onboarding', {
+      replace: true,
+      state: { toast: `Signed in with ${PROVIDER_NAMES[provider]}` },
+    })
   }
 
   return (

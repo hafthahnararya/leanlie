@@ -1,7 +1,10 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import { isSignedIn } from '../lib/session'
+import { currentAccount } from '../lib/session'
 
-// Wraps the app's pages: anyone not signed in lands on the Sign in page first.
+// Wraps the app's pages: not signed in → Sign in; signed in but new → onboarding first.
 export default function RequireSignIn() {
-  return isSignedIn() ? <Outlet /> : <Navigate to="/signin" replace />
+  const account = currentAccount()
+  if (!account) return <Navigate to="/signin" replace />
+  if (!account.onboardedAt) return <Navigate to="/onboarding" replace />
+  return <Outlet />
 }

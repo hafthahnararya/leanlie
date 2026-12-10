@@ -10,7 +10,7 @@ import useStoredState from '../hooks/useStoredState'
 import { KEYS, SEED, DEFAULT_GOALS } from '../data/seed'
 import { clearAll } from '../lib/storage'
 import { currentAccount, signOut } from '../lib/session'
-import { downloadAccountsCsv, listAccounts } from '../lib/accounts'
+import { downloadAccountsCsv, listAccounts, updateAccount } from '../lib/accounts'
 import { macroCalories } from '../lib/nutrition'
 import { kcal } from '../lib/format'
 
@@ -191,9 +191,23 @@ export default function Settings() {
             {accountCount} {accountCount === 1 ? 'account' : 'accounts'} on this browser. While the dev server runs, they’re also copied to{' '}
             <code className="rounded bg-paper px-1 font-semibold">data/accounts.csv</code>. Passwords are saved as hashes, never as typed.
           </p>
-          <Button variant="ghost" size="sm" onClick={downloadAccountsCsv}>
-            Download accounts (.csv)
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" size="sm" onClick={downloadAccountsCsv}>
+              Download accounts (.csv)
+            </Button>
+            {account && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  updateAccount(account.id, { tutorialDoneAt: null })
+                  navigate('/')
+                }}
+              >
+                Replay tutorial
+              </Button>
+            )}
+          </div>
         </Card>
 
         <Card>

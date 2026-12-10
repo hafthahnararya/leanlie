@@ -91,7 +91,7 @@ export default function Dashboard() {
     <>
       <PageHeader title="Dashboard" subtitle="Your day at a glance">
         <DayPicker value={date} onChange={selectDate} />
-        <Button onClick={() => openLog()}>
+        <Button data-tour="log-meal" onClick={() => openLog()}>
           <Icon name="plus" size={18} />
           Log meal
         </Button>
@@ -99,7 +99,7 @@ export default function Dashboard() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 gap-4">
-          <Card className="border-[#bfd9c5] bg-[#e9f4ea] px-[22px]">
+          <Card data-tour="today" className="border-[#bfd9c5] bg-[#e9f4ea] px-[22px]">
             <CardTitle title={relativeDay(date)} />
             <div className="grid justify-items-center gap-6 md:grid-cols-[160px_minmax(0,1fr)] md:items-start md:justify-items-stretch">
               <CalorieRing eaten={eaten} goal={goals.kcal} />
@@ -112,12 +112,16 @@ export default function Dashboard() {
           </Card>
 
           <div className="grid items-start gap-4 huge:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-            <CaloriesCard logs={logs} history={history} goal={goals.kcal} selectedDate={date} onSelectDate={selectDate} />
-            <BodyProgressCard weights={weights} profile={settings.profile} />
+            <div data-tour="calories" className="min-w-0">
+              <CaloriesCard logs={logs} history={history} goal={goals.kcal} selectedDate={date} onSelectDate={selectDate} />
+            </div>
+            <div data-tour="body" className="min-w-0">
+              <BodyProgressCard weights={weights} profile={settings.profile} />
+            </div>
           </div>
         </div>
 
-        <Card as="aside" className="flex flex-col gap-5">
+        <Card as="aside" data-tour="today-log" className="flex flex-col gap-5">
           {isToday && <MealIdea meal={meal} idea={idea} kcalLeft={kcalLeft} onLog={logIdea} />}
           <section>
             <CardTitle

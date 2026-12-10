@@ -36,6 +36,29 @@
   --color-track: #dce7df;
 
   --animate-blink: blink 1s infinite;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-pop: pop 0.35s ease-out;
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
 
   @keyframes blink {
     0%,

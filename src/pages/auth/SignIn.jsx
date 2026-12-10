@@ -15,9 +15,10 @@ export default function SignIn() {
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
 
+  // Accounts that never finished onboarding go back to it first.
   const enter = (account, message) => {
     signIn(account)
-    navigate('/', { replace: true, state: { toast: message } })
+    navigate(account.onboardedAt ? '/' : '/onboarding', { replace: true, state: { toast: message } })
   }
 
   const submit = async (e) => {
