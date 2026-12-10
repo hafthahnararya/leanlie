@@ -20,10 +20,13 @@ export function save(key, value) {
   }
 }
 
+// Keeps you signed in, so "Reset demo data" doesn't also log you out.
+const KEEP_ON_RESET = [PREFIX + 'session']
+
 export function clearAll() {
   try {
     Object.keys(localStorage)
-      .filter((key) => key.startsWith(PREFIX))
+      .filter((key) => key.startsWith(PREFIX) && !KEEP_ON_RESET.includes(key))
       .forEach((key) => localStorage.removeItem(key))
   } catch {
     // ignore

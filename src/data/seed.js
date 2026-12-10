@@ -13,6 +13,7 @@ export const KEYS = {
   settings: 'settings',
   chat: 'chat',
   savedDiscover: 'saved-discover',
+  account: 'account',
 }
 
 export const PLATES = [

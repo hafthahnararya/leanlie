@@ -9,6 +9,7 @@ import { toast } from '../components/Toaster'
 import useStoredState from '../hooks/useStoredState'
 import { KEYS, SEED, DEFAULT_GOALS } from '../data/seed'
 import { clearAll } from '../lib/storage'
+import { signOut } from '../lib/session'
 import { macroCalories } from '../lib/nutrition'
 import { kcal } from '../lib/format'
 
@@ -190,7 +191,10 @@ export default function Settings() {
           title="Log out of Leanlie?"
           message="You can log back in any time. Your recipes and batches stay as they are."
           confirmLabel="Log out"
-          onConfirm={() => navigate('/logged-out')}
+          onConfirm={() => {
+            signOut()
+            navigate('/signin', { replace: true, state: { toast: 'You’re logged out' } })
+          }}
           onCancel={() => setConfirm(null)}
         />
       )}

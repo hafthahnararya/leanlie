@@ -3,6 +3,7 @@ import Icon from './Icon'
 import Mascot from './Mascot'
 import Toaster from './Toaster'
 import { cx } from './ui'
+import useRouteToast from '../hooks/useRouteToast'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'home', end: true },
@@ -19,6 +20,9 @@ const linkClass = ({ isActive }) =>
   )
 
 export default function Layout() {
+  // Sign in / Sign up hand over their welcome message in route state.
+  useRouteToast()
+
   return (
     <div className="grid min-h-dvh grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-pine-700 p-3 text-white md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:gap-5 md:px-3.5 md:py-5">
