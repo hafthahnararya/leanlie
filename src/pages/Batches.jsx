@@ -13,7 +13,6 @@ import DishImage from '../components/DishImage'
 import { today, relativeDay, formatLong, daysBetween } from '../lib/dates'
 import { kcal } from '../lib/format'
 
-// Shrinks a photo before storing it, so localStorage does not fill up after a few uploads.
 function resizePhoto(file, maxWidth = 640) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -40,7 +39,7 @@ function BatchCard({ batch, onLog, onDiscard, onPhoto }) {
   const age = daysBetween(batch.cookedOn, today())
 
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white">
+    <article className="flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white sm:w-[300px]">
       <div className="relative aspect-[16/10] bg-mint">
         <DishImage src={batch.photo || batch.image} name={batch.name} alt={batch.name} className="block h-full w-full object-cover" />
         <label className="absolute bottom-2.5 right-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-[11px] py-[5px] text-xs font-extrabold text-pine-700">
@@ -110,7 +109,6 @@ export default function Batches() {
     }
   }
 
-  // Newest cook first, grouped by the day it was cooked.
   const groups = []
   ;[...batches]
     .sort((a, b) => b.cookedOn.localeCompare(a.cookedOn))
@@ -147,8 +145,7 @@ export default function Batches() {
                   <span>{label}</span>
                   {label !== formatLong(group.date) && <small className="text-[13px] font-bold text-muted">{formatLong(group.date)}</small>}
                 </h2>
-                {/* Cards line up from the left, ~260–340px wide, so a day's dishes read as one row. */}
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+                <div className="flex flex-wrap justify-center gap-5">
                   {group.items.map((batch) => (
                     <BatchCard
                       key={batch.id}

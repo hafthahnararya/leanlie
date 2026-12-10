@@ -1,7 +1,6 @@
 import { macroCalories } from '../lib/nutrition'
 import { kcal } from '../lib/format'
 
-// Stacked bar of where the calories come from. `showGrams` swaps percentages for grams.
 export default function MacroSplit({ protein, carbs, fat, showGrams = false }) {
   const cal = macroCalories({ protein, carbs, fat })
   const total = cal.protein + cal.carbs + cal.fat || 1

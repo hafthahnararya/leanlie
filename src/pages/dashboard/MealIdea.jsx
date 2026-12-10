@@ -4,7 +4,6 @@ import DishImage from '../../components/DishImage'
 import { portionNutrition } from '../../lib/nutrition'
 import { kcal, roundTo } from '../../lib/format'
 
-// Suggest the dish you log most often, at your usual portion, if it still fits today.
 export function pickIdea(logs, batches, kcalLeft) {
   if (kcalLeft < 250) return null
 

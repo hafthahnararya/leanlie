@@ -5,7 +5,6 @@ const WIDTH = 640
 const HEIGHT = 260
 const MAX = 2400
 
-// days: [{ date, kcal }], oldest first. The last one is today.
 export default function CaloriesChart({ days, goal, selectedDate, onSelect }) {
   const dense = days.length > 7
   const labelEvery = days.length > 14 ? 5 : 1
@@ -41,14 +40,17 @@ export default function CaloriesChart({ days, goal, selectedDate, onSelect }) {
         const over = day.kcal > goal
         const isToday = i === days.length - 1
         const isSelected = day.date === selectedDate
-        const r = Math.max(0, Math.min(dense ? 4 : 8, (base - top) / 2, barWidth / 2))
         const showLabel = (days.length - 1 - i) % labelEvery === 0
         const label = isToday ? 'Today' : dense ? formatShort(day.date) : weekday(day.date)
 
         return (
           <g key={day.date} className="cursor-pointer hover:opacity-85" onClick={() => onSelect?.(day.date)}>
-            <path
-              d={`M${x} ${base}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + barWidth - r}Q${x + barWidth} ${top} ${x + barWidth} ${top + r}V${base}Z`}
+            <rect
+              x={x}
+              y={top}
+              width={barWidth}
+              height={base - top}
+              rx={dense ? 3 : 6}
               fill={isSelected ? 'url(#selected-hatch)' : over ? '#B8324F' : '#4A9E78'}
               stroke={isSelected ? '#15432C' : 'none'}
               strokeWidth="2"

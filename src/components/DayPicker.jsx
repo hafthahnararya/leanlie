@@ -5,8 +5,6 @@ import { addDays, daysBetween, formatLong, fromISODate, toISODate, today } from 
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 
-// Button that shows the selected day and opens a small month calendar.
-// Only the last `range` days can be picked, since older days have no detail.
 export default function DayPicker({ value, onChange, range = 30 }) {
   const [open, setOpen] = useState(false)
   const [monthOffset, setMonthOffset] = useState(0)
@@ -63,21 +61,24 @@ export default function DayPicker({ value, onChange, range = 30 }) {
           <div className="mx-0.5 mb-2.5 flex items-center justify-between text-pine-900">
             <b className="font-extrabold">{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
             <span className="flex gap-1.5">
-              {[
-                ['chevronLeft', -1, 'Previous month', monthOffset <= oldestOffset],
-                ['chevronRight', 1, 'Next month', monthOffset >= 0],
-              ].map(([icon, step, label, disabled]) => (
-                <button
-                  key={icon}
-                  type="button"
-                  aria-label={label}
-                  disabled={disabled}
-                  onClick={() => setMonthOffset(monthOffset + step)}
-                  className="grid h-[30px] w-[30px] place-items-center rounded-full border-[1.5px] border-line text-pine-700 enabled:hover:border-pine-500 enabled:hover:bg-mint disabled:cursor-default disabled:opacity-35"
-                >
-                  <Icon name={icon} size={16} />
-                </button>
-              ))}
+              <button
+                type="button"
+                aria-label="Previous month"
+                disabled={monthOffset <= oldestOffset}
+                onClick={() => setMonthOffset(monthOffset - 1)}
+                className="grid h-[30px] w-[30px] place-items-center rounded-full border-[1.5px] border-line text-pine-700 enabled:hover:bg-mint disabled:opacity-35"
+              >
+                <Icon name="chevronLeft" size={16} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next month"
+                disabled={monthOffset >= 0}
+                onClick={() => setMonthOffset(monthOffset + 1)}
+                className="grid h-[30px] w-[30px] place-items-center rounded-full border-[1.5px] border-line text-pine-700 enabled:hover:bg-mint disabled:opacity-35"
+              >
+                <Icon name="chevronRight" size={16} />
+              </button>
             </span>
           </div>
 

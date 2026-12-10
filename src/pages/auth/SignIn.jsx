@@ -6,22 +6,18 @@ import { checkPassword, socialAccount } from '../../lib/accounts'
 import { lastEmail, signIn } from '../../lib/session'
 import AuthShell, { AuthField, PasswordField, SocialSignIn, PROVIDER_NAMES, isEmail } from './AuthShell'
 
-// Checks the email and password against the local accounts (see lib/accounts.js).
-// Google / Apple sign in to a demo account for that provider.
 export default function SignIn() {
   const navigate = useNavigate()
   const [email, setEmail] = useState(lastEmail)
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
-  const [busy, setBusy] = useState(false)
 
-  // Accounts that never finished onboarding go back to it first.
   const enter = (account, message) => {
     signIn(account)
     navigate(account.onboardedAt ? '/' : '/onboarding', { replace: true, state: { toast: message } })
   }
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault()
     const next = {}
     if (!isEmail(email)) next.email = 'Enter a valid email address'
@@ -29,11 +25,8 @@ export default function SignIn() {
     setErrors(next)
     if (Object.keys(next).length) return
 
-    setBusy(true)
-    const account = await checkPassword(email, password)
+    const account = checkPassword(email, password)
     if (!account) {
-      setBusy(false)
-      // Same message either way, so the form doesn't reveal which emails have accounts.
       setErrors({ form: 'Wrong email or password' })
       return
     }
@@ -83,8 +76,8 @@ export default function SignIn() {
           }}
           error={errors.password}
         />
-        <Button type="submit" className="mt-1 w-full py-3" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
+        <Button type="submit" className="mt-1 w-full py-3" >
+          Sign in
         </Button>
         <button
           type="button"

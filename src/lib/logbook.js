@@ -1,5 +1,3 @@
-// Pure helpers for logging portions. Each returns new arrays; the caller saves them.
-
 import { makeId } from './storage'
 import { portionNutrition, addUp } from './nutrition'
 
@@ -40,7 +38,6 @@ export function dayTotals(logs, date) {
   return addUp(logsOn(logs, date))
 }
 
-// Logged days use the real entries; older days fall back to the stored daily total.
 export function caloriesOn(logs, history, date) {
   const entries = logsOn(logs, date)
   if (entries.length) return addUp(entries).kcal

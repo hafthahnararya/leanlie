@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cx } from './ui'
 
-// Any page can call toast('Saved') without props or context.
-// The message travels as a window event and the Toaster in the layout shows it.
 const EVENT = 'leanlie:toast'
 
 export function toast(message, action) {
@@ -36,7 +34,7 @@ export default function Toaster() {
       role="status"
       aria-live="polite"
       className={cx(
-        'fixed bottom-7 left-1/2 z-[100] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[14px] bg-pine-900 px-[18px] py-3 text-center font-bold text-white transition-all duration-300 motion-reduce:transition-none',
+        'fixed bottom-24 md:bottom-7 left-1/2 z-[100] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[14px] bg-pine-900 px-[18px] py-3 text-center font-bold text-white transition-all duration-300 motion-reduce:transition-none',
         current ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-5 opacity-0',
       )}
     >

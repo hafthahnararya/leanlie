@@ -4,19 +4,16 @@ import Mascot from '../../components/Mascot'
 import Toaster from '../../components/Toaster'
 import { Field, cx, inputClass } from '../../components/ui'
 import useRouteToast from '../../hooks/useRouteToast'
-// Full-screen food photo behind the card, with a green tint so the white card and logo stand out.
 function FoodBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <img src="/food/auth-bg.webp" alt="" className="h-full w-full object-cover" />
       <div className="absolute inset-0 bg-pine-900/40" />
-      {/* Darker toward the edges. */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(21,67,44,0.55)_100%)]" />
     </div>
   )
 }
 
-// Shared frame for Sign in and Sign up: logo and a centered card over the food photo.
 export default function AuthShell({ title, subtitle, children, footer }) {
   useRouteToast()
 
@@ -48,7 +45,6 @@ export default function AuthShell({ title, subtitle, children, footer }) {
   )
 }
 
-// Text input with its label and an error line under it.
 export function AuthField({ id, label, error, hint, className, ...props }) {
   return (
     <Field label={label} htmlFor={id} className={className}>
@@ -68,7 +64,6 @@ export function AuthField({ id, label, error, hint, className, ...props }) {
   )
 }
 
-// Password input with a show/hide toggle.
 export function PasswordField({ id, label = 'Password', error, hint, ...props }) {
   const [shown, setShown] = useState(false)
   return (
@@ -119,7 +114,6 @@ function AppleLogo() {
   )
 }
 
-// "or" divider plus Google / Apple buttons. Prototype: onPick(provider) signs in without a real provider.
 export function SocialSignIn({ onPick }) {
   return (
     <>

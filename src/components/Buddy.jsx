@@ -1,13 +1,10 @@
 import Mascot from './Mascot'
 import { cx } from './ui'
 
-// The mascot with a speech bubble. `mood` adds a little extra around it:
-// 'hello' (just bobbing), 'thinking' (question mark), 'happy' (sparkles), 'cheer' (sparkles + bigger).
 export default function Buddy({ says, mood = 'hello', size = 96, className }) {
   return (
     <div className={cx('flex flex-col items-center gap-3', className)}>
       {says && (
-        // key restarts the pop animation whenever the line changes
         <p
           key={says}
           className="relative max-w-[280px] animate-pop rounded-2xl border border-line bg-white px-4 py-2.5 text-center text-sm font-bold text-ink shadow-sm"

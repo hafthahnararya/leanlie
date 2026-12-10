@@ -7,7 +7,6 @@ const RIGHT = 20
 const BOTTOM = H - 28
 const TOP = 22
 
-// points: [{ date, weight }], oldest first.
 export default function WeightChart({ points, useWeekdays }) {
   const last = points.length - 1
   const dense = points.length > 10
@@ -21,13 +20,14 @@ export default function WeightChart({ points, useWeekdays }) {
   const y = (v) => TOP + ((hi - v) / (hi - lo)) * (BOTTOM - TOP)
 
   const ticks = []
-  for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(Number(v.toFixed(1)))
+  for (let v = lo; v <= hi; v += step) ticks.push(v)
 
   const xy = points.map((p, i) => [x(i), y(p.weight)])
   const line = xy.map((p) => p.join(',')).join(' ')
   const area = `${xy[0][0]},${BOTTOM} ${line} ${xy[last][0]},${BOTTOM}`
 
-  const labelIndexes = dense ? [...new Set([0, 1, 2, 3, 4, 5].map((k) => Math.round((k * last) / 5)))] : points.map((_, i) => i)
+  const labelEvery = dense ? Math.ceil(points.length / 6) : 1
+  const labelIndexes = points.map((p, i) => i).filter((i) => i === last || (i % labelEvery === 0 && last - i >= labelEvery))
   const labelFor = (i) => (i === last ? 'Today' : useWeekdays ? weekday(points[i].date) : formatShort(points[i].date))
 
   return (

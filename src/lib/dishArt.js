@@ -1,5 +1,3 @@
-// Small illustrated plates, picked by dish name, so every recipe has a picture without uploads.
-
 const ART = [
   {
     match: /soto|sup|soup|bakso|lodeh|sayur|lentil/,
@@ -34,5 +32,4 @@ export function dishArt(name = '') {
   cache.set(name, url)
   return url
 }
-
 

@@ -1,10 +1,7 @@
-// Small building blocks so the Tailwind classes for buttons, cards and inputs live in one place.
-
 import { Link } from 'react-router-dom'
 import { twMerge } from 'tailwind-merge'
 import Icon from './Icon'
 
-// Joins class names and lets later Tailwind classes win (so `className` can override a default).
 export const cx = (...classes) => twMerge(classes.filter(Boolean).join(' '))
 
 const BUTTON_VARIANTS = {

@@ -25,7 +25,7 @@ export default function Recipes() {
   const navigate = useNavigate()
   const [recipes, setRecipes] = useStoredState(KEYS.recipes, SEED.recipes)
   const [batches, setBatches] = useStoredState(KEYS.batches, SEED.batches)
-  const [editingId, setEditingId] = useState(null) // recipe whose name is being edited
+  const [editingId, setEditingId] = useState(null)
   const [query, setQuery] = useState('')
 
   const recipe = recipes.find((r) => r.id === recipeId)
@@ -42,7 +42,6 @@ export default function Recipes() {
     setQuery('')
   }
 
-  // Scaling servings scales every ingredient and the cooked weight by the same factor.
   const changeServings = (delta) => {
     const next = recipe.servings + delta
     if (next < 1 || next > MAX_SERVINGS) return

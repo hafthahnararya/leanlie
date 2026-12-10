@@ -1,9 +1,5 @@
-// Dummy data for the first run. Everything is generated relative to today,
-// so the dashboard always looks alive. After the first run, localStorage wins.
-
 import { addDays, today } from '../lib/dates'
 import { per100g, portionNutrition } from '../lib/nutrition'
-import { load, save } from '../lib/storage'
 
 export const KEYS = {
   recipes: 'recipes',
@@ -193,7 +189,6 @@ function createSeed() {
     makeBatch('batch-2', 'tempe-orek', day1, 0),
     makeBatch('batch-3', 'nasi-putih', day0, 0),
     makeBatch('batch-4', 'sayur-lodeh', addDays(day0, -3), 500),
-    // A few dishes per day, like a real week of home cooking.
     makeBatch('batch-5', 'ayam-bakar', day0, 160),
     makeBatch('batch-6', 'sayur-bening', day0, 0),
     makeBatch('batch-7', 'nasi-goreng', day1, 300),
@@ -220,13 +215,11 @@ function createSeed() {
   logFrom('batch-1', 396, day1, '19:40')
   logFrom('batch-4', 300, day1, '19:40')
 
-  // Older days only keep a daily calorie total.
   const history = {}
   for (let k = 2; k <= 45; k++) {
     history[addDays(day0, -k)] = Math.round(1930 + 240 * Math.sin(k * 1.7) + 130 * Math.cos(k * 0.9))
   }
 
-  // About 12 weeks of weigh-ins, trending down with a little day-to-day noise.
   const weeklyWeight = [76.9, 76.6, 76.0, 75.6, 75.1, 74.6, 74.2, 73.8, 73.1, 72.9, 72.2, 71.8, 71.4]
   const weeklyFat = [26.4, 26.1, 25.8, 25.5, 25.2, 24.9, 24.5, 24.2, 23.9, 23.7, 23.4, 23.2, 23.1]
   const weights = Array.from({ length: 85 }, (_, i) => {
@@ -252,24 +245,3 @@ function createSeed() {
 
 export const SEED = createSeed()
 
-// Demo data saved before more dishes were added keeps winning over SEED, so
-// browsers that already opened the app would never see them. Once per browser,
-// add the dishes that are new in this version; the user's own batches and
-// anything they discarded on purpose stay as they are.
-const SEED_VERSION = 2
-const ADDED_IN_V2 = {
-  recipes: ['ayam-bakar', 'sayur-bening', 'nasi-goreng', 'tahu-tumis', 'telur-dadar', 'tempe-bacem'],
-  batches: ['batch-5', 'batch-6', 'batch-7', 'batch-8', 'batch-9', 'batch-10'],
-}
-
-export function upgradeSavedDemo() {
-  if (load('seed-version', 1) >= SEED_VERSION) return
-  for (const key of ['recipes', 'batches']) {
-    const saved = load(KEYS[key], null)
-    if (!Array.isArray(saved)) continue
-    const have = new Set(saved.map((item) => item.id))
-    const missing = SEED[key].filter((item) => ADDED_IN_V2[key].includes(item.id) && !have.has(item.id))
-    if (missing.length) save(KEYS[key], [...saved, ...missing])
-  }
-  save('seed-version', SEED_VERSION)
-}

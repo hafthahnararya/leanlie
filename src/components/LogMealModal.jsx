@@ -17,7 +17,6 @@ function PreviewTile({ label, value, highlight }) {
   )
 }
 
-// Two ways to log: weigh the plate on a scale (minus the plate), or pick a number of portions.
 export default function LogMealModal({ batches, initialBatchId, editing, onSubmit, onClose }) {
   const isEdit = Boolean(editing)
   const [batchId, setBatchId] = useState(editing?.batchId || initialBatchId || batches[0]?.id)

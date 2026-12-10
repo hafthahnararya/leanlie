@@ -5,7 +5,6 @@ import { Button, Card, Field, StepNumber, inputClass } from '../../components/ui
 import { per100g, recipeRawWeight, recipeTotals } from '../../lib/nutrition'
 import { kcal } from '../../lib/format'
 
-// Right-hand panel: per-serving numbers, weighing the cooked pot, and turning it into a batch.
 export default function NutritionPanel({ recipe, onChange, onCook }) {
   const totals = recipeTotals(recipe)
   const [gross, setGross] = useState(recipe.cookedWeight ? String(recipe.cookedWeight + recipe.potWeight) : '')

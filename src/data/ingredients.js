@@ -1,7 +1,3 @@
-// Per 100 g, raw. `cookedYield` is cooked weight divided by raw weight,
-// used to convert a cooked weight back to raw (rice roughly triples, chicken loses water).
-// Dummy values for the prototype, not checked against TKPI or USDA.
-
 export const INGREDIENTS = [
   { id: 'chicken-thigh', name: 'Chicken thigh, skin-on', kcal: 211, protein: 17.3, carbs: 0, fat: 15.3, cookedYield: 0.72 },
   { id: 'chicken-breast', name: 'Chicken breast', kcal: 120, protein: 22.5, carbs: 0, fat: 2.6, cookedYield: 0.72 },

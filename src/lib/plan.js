@@ -1,7 +1,3 @@
-// Turns onboarding answers into daily goals.
-// Calories: Mifflin-St Jeor resting energy × activity, then adjusted for the goal.
-// Macros: protein by body weight, ~27% of calories from fat, the rest from carbs.
-
 import { DEFAULT_GOALS } from '../data/seed'
 
 export const GOALS = [
@@ -21,10 +17,9 @@ export const ACTIVITY = [
 const MIN_KCAL = 1200
 const round10 = (n) => Math.round(n / 10) * 10
 
-// Returns null when there isn't enough to calculate (the defaults are used instead).
 export function dailyCalories({ goal, sex, age, heightCm, weightKg, activity }) {
   if (!age || !heightCm || !weightKg) return null
-  const sexOffset = sex === 'male' ? 5 : sex === 'female' ? -161 : -78 // "prefer not to say": the midpoint
+  const sexOffset = sex === 'male' ? 5 : sex === 'female' ? -161 : -78
   const resting = 10 * weightKg + 6.25 * heightCm - 5 * age + sexOffset
   const factor = ACTIVITY.find((a) => a.id === activity)?.factor ?? 1.375
   const adjust = GOALS.find((g) => g.id === goal)?.adjust ?? 0

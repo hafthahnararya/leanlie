@@ -25,9 +25,8 @@ export default function Dashboard() {
   const [history] = useStoredState(KEYS.history, SEED.history)
   const [weights] = useStoredState(KEYS.weights, SEED.weights)
   const [settings] = useStoredState(KEYS.settings, SEED.settings)
-  const [modal, setModal] = useState(null) // { batchId } | { editing: entry }
+  const [modal, setModal] = useState(null)
 
-  // The selected day lives in the URL (?day=2026-12-08), so it survives a refresh.
   const [params, setParams] = useSearchParams()
   const date = params.get('day') || today()
   const isToday = date === today()
@@ -73,7 +72,6 @@ export default function Dashboard() {
     toast(`Removed ${entry.name}`, { label: 'Undo', onClick: () => restore(entry) })
   }
 
-  // Functional updates, so undo still works if something else changed in between.
   const restore = (entry) => {
     setLogs((current) => [...current, entry])
     setBatches((current) =>
@@ -91,6 +89,10 @@ export default function Dashboard() {
     <>
       <PageHeader title="Dashboard" subtitle="Your day at a glance">
         <DayPicker value={date} onChange={selectDate} />
+        <Button variant="ghost" to="/scan" data-tour="scan" className="hidden md:inline-flex">
+          <Icon name="upload" size={18} />
+          Upload photo
+        </Button>
         <Button data-tour="log-meal" onClick={() => openLog()}>
           <Icon name="plus" size={18} />
           Log meal

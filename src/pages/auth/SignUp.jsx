@@ -5,7 +5,6 @@ import { signIn } from '../../lib/session'
 import { createAccount, findAccount, socialAccount } from '../../lib/accounts'
 import AuthShell, { AuthField, PasswordField, SocialSignIn, PROVIDER_NAMES, isEmail } from './AuthShell'
 
-// Rough strength meter: length plus a mix of character types.
 function strength(password) {
   if (!password) return 0
   let score = password.length >= 8 ? 1 : 0
@@ -23,12 +22,10 @@ const STRENGTH = [
   { label: 'Strong', bar: 'bg-pine-700', text: 'text-pine-700' },
 ]
 
-// Creates a local account (see lib/accounts.js), signs it in and starts onboarding.
 export default function SignUp() {
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', agree: false })
   const [errors, setErrors] = useState({})
-  const [busy, setBusy] = useState(false)
   const set = (key) => (e) => {
     setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
     if (errors[key]) setErrors({ ...errors, [key]: undefined })
@@ -36,7 +33,7 @@ export default function SignUp() {
 
   const level = strength(form.password)
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault()
     const next = {}
     if (!form.name.trim()) next.name = 'Tell us what to call you'
@@ -47,21 +44,13 @@ export default function SignUp() {
     setErrors(next)
     if (Object.keys(next).length) return
 
-    setBusy(true)
-    try {
-      const account = await createAccount(form)
-      signIn(account)
-      navigate('/onboarding', { replace: true })
-    } catch (err) {
-      setBusy(false)
-      setErrors({ email: err.message === 'EMAIL_TAKEN' ? 'This email already has an account. Sign in instead?' : 'Couldn’t create the account. Try again.' })
-    }
+    signIn(createAccount(form))
+    navigate('/onboarding', { replace: true })
   }
 
   const socialSignUp = (provider) => {
     const account = socialAccount(provider)
     signIn(account)
-    // New demo accounts go through onboarding; ones that already did it land on the dashboard.
     navigate(account.onboardedAt ? '/' : '/onboarding', {
       replace: true,
       state: { toast: `Signed in with ${PROVIDER_NAMES[provider]}` },
@@ -127,8 +116,8 @@ export default function SignUp() {
           {errors.agree && <span className="text-[13px] font-semibold text-danger">{errors.agree}</span>}
         </div>
 
-        <Button type="submit" className="mt-1 w-full py-3" disabled={busy}>
-          {busy ? 'Creating account…' : 'Create account'}
+        <Button type="submit" className="mt-1 w-full py-3" >
+          Create account
         </Button>
       </form>
 

@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import PageHeader from '../../components/PageHeader'
 import Icon from '../../components/Icon'
 import Mascot from '../../components/Mascot'
-import { Button, Card, CardTitle, Chip, ProgressBar, Tag, inputClass, cx } from '../../components/ui'
+import { Button, Card, CardTitle, Chip, Tag, inputClass, cx } from '../../components/ui'
 import useStoredState from '../../hooks/useStoredState'
 import { KEYS, SEED } from '../../data/seed'
 import { findIngredient } from '../../data/ingredients'
 import { per100g, recipeTotals } from '../../lib/nutrition'
 import { makeId } from '../../lib/storage'
 import { kcal } from '../../lib/format'
+import { dayTotals } from '../../lib/logbook'
+import { today } from '../../lib/dates'
 import { chefReply, OPENING_QUESTION, SUGGESTIONS } from './replies'
 
 const shortName = (name) => name.split(' (')[0].split(',')[0]
@@ -56,13 +58,18 @@ function seedConversation(recipes) {
 
 export default function ChefChat() {
   const [recipes, setRecipes] = useStoredState(KEYS.recipes, SEED.recipes)
-  const [batches] = useStoredState(KEYS.batches, SEED.batches)
+  const [logs] = useStoredState(KEYS.logs, SEED.logs)
+  const [settings] = useStoredState(KEYS.settings, SEED.settings)
   const [messages, setMessages] = useStoredState(KEYS.chat, SEED.chat)
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
   const listRef = useRef(null)
 
   const conversation = messages.length ? messages : seedConversation(recipes)
+
+  const eaten = dayTotals(logs, today())
+  const left = { kcal: settings.goals.kcal - eaten.kcal, protein: settings.goals.protein - eaten.protein }
+  const budgetQuestion = `Something light for dinner, under ${kcal(Math.max(300, left.kcal))} kcal`
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
@@ -75,7 +82,6 @@ export default function ChefChat() {
     setMessages([...conversation, { id: makeId('msg'), from: 'user', text: question }])
     setTyping(true)
 
-    // A short pause so the reply feels like a reply.
     setTimeout(() => {
       const reply = chefReply(question, recipes)
       if (reply.needsRecipe) {
@@ -169,19 +175,20 @@ export default function ChefChat() {
           </Card>
 
           <Card>
-            <CardTitle title="Your dishes" />
-            <div className="grid gap-3">
-              {batches.map((b) => (
-                <div key={b.id} className="grid gap-1.5">
-                  <div className="flex justify-between gap-2 text-sm">
-                    <b>{b.name}</b>
-                    <span className="text-[13px] font-bold text-muted tabular-nums">{kcal(b.remainingGrams)} g left</span>
-                  </div>
-                  <ProgressBar value={(b.remainingGrams / b.totalGrams) * 100} tone={b.remainingGrams / b.totalGrams < 0.2 ? 'pink' : 'green'} />
-                </div>
-              ))}
-              {!batches.length && <p className="text-muted">No batches yet. Cook something and it shows up here.</p>}
+            <CardTitle title="Today’s budget" subtitle="Left from your daily goals" />
+            <div className="mb-3 grid grid-cols-2 gap-2 text-center">
+              <div className="rounded-xl bg-pine-700 py-2.5 text-white">
+                <div className="text-xl font-extrabold tabular-nums">{kcal(Math.max(0, left.kcal))}</div>
+                <div className="text-xs font-bold text-mint">kcal left</div>
+              </div>
+              <div className="rounded-xl bg-paper py-2.5">
+                <div className="text-xl font-extrabold tabular-nums">{kcal(Math.max(0, left.protein))} g</div>
+                <div className="text-xs font-bold text-muted">protein left</div>
+              </div>
             </div>
+            <Button variant="ghost" size="sm" className="w-full" disabled={typing} onClick={() => ask(budgetQuestion)}>
+              Ask for a meal that fits
+            </Button>
           </Card>
 
           <p className="text-xs text-muted">Prototype: replies are scripted for a few topics. The numbers come from the same recipe maths as the builder.</p>

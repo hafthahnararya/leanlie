@@ -27,7 +27,6 @@ const MEAL_TIMES = [
   { key: 'dinner', label: 'Dinner' },
 ]
 
-// Keeps its own text so the field can be empty while typing; only positive numbers are saved.
 function NumberField({ id, label, unit, value, onChange }) {
   const [text, setText] = useState(String(value))
 
@@ -72,7 +71,7 @@ function Switch({ label, description, checked, onChange, first }) {
 export default function Settings() {
   const navigate = useNavigate()
   const [settings, setSettings] = useStoredState(KEYS.settings, SEED.settings)
-  const [confirm, setConfirm] = useState(null) // 'logout' | 'reset'
+  const [confirm, setConfirm] = useState(null)
   const { goals, profile, reminders } = settings
   const account = currentAccount()
   const accountCount = listAccounts().length
@@ -188,8 +187,7 @@ export default function Settings() {
             </p>
           )}
           <p className="mb-3 text-sm text-muted">
-            {accountCount} {accountCount === 1 ? 'account' : 'accounts'} on this browser. While the dev server runs, they’re also copied to{' '}
-            <code className="rounded bg-paper px-1 font-semibold">data/accounts.csv</code>. Passwords are saved as hashes, never as typed.
+            {accountCount} {accountCount === 1 ? 'account' : 'accounts'} on this browser. Download them as a CSV file to open in Excel.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" size="sm" onClick={downloadAccountsCsv}>

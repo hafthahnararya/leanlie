@@ -65,7 +65,7 @@ function FilterMenu({ active, onToggle, onClear }) {
 export default function Discover() {
   const navigate = useNavigate()
   const [recipes, setRecipes] = useStoredState(KEYS.recipes, SEED.recipes)
-  const [saved, setSaved] = useStoredState(KEYS.savedDiscover, SEED.savedDiscover) // discoverId -> recipeId
+  const [saved, setSaved] = useStoredState(KEYS.savedDiscover, SEED.savedDiscover)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState([])
 
@@ -119,14 +119,12 @@ export default function Discover() {
           </div>
         )}
 
-        {/* Cards stay ~220–280px wide: more per row on big screens instead of huge cards. */}
         {results.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4">
             {results.map((item) => {
               const savedId = saved[item.id] && recipes.some((r) => r.id === saved[item.id]) ? saved[item.id] : null
               return (
                 <Card as="article" key={item.id} className="group flex flex-col overflow-hidden p-0">
-                  {/* Square, like the photos, so the whole plate shows instead of a zoomed-in crop. */}
                   <div className="relative aspect-square overflow-hidden">
                     <DishImage
                       src={item.image}

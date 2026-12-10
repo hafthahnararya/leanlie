@@ -2,7 +2,6 @@ import { findIngredient } from '../data/ingredients'
 
 const EMPTY = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
 
-// Calories always count from raw weight, so a cooked entry is converted back first.
 export function rawGrams(item) {
   const ingredient = findIngredient(item.ingredientId)
   if (item.state === 'cooked' && ingredient) return item.grams / ingredient.cookedYield
@@ -41,7 +40,6 @@ export function recipeRawWeight(recipe) {
   return recipe.items.reduce((sum, item) => sum + rawGrams(item), 0)
 }
 
-// Nutrition per 100 g of the finished dish, based on what the pot weighed after cooking.
 export function per100g(recipe) {
   const totals = recipeTotals(recipe)
   const cooked = recipe.cookedWeight || 1

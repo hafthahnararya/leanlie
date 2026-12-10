@@ -1,13 +1,10 @@
-// Scripted Chef AI. It matches a few keywords and answers with one of your recipes.
-// Swap `chefReply` for a real API call later; the page only needs { text, recipeId }.
-
 import { recipeTotals } from '../../lib/nutrition'
 import { kcal } from '../../lib/format'
 
 export const LIGHT_SOTO = {
   id: 'soto-ayam-light',
   name: 'Soto Ayam, lighter',
-  image: '/food/recipe-01.jpg', // same photo as the Soto Ayam it was made from
+  image: '/food/recipe-01.jpg',
   servings: 6,
   potWeight: 900,
   cookedWeight: 2100,

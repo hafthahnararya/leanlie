@@ -20,7 +20,6 @@ const COOKING = ['Indonesian home food', 'Meal prep in batches', 'Quick weekday 
 
 const STEPS = ['name', 'goal', 'about', 'body', 'activity', 'cooking', 'plan']
 
-// Number typed into a text field, or NaN while it's empty / half-typed.
 const num = (text) => (String(text).trim() === '' ? NaN : Number(text))
 const between = (n, min, max) => n >= min && n <= max
 
@@ -76,8 +75,6 @@ function NumberInput({ id, label, unit, value, onChange }) {
   )
 }
 
-// First-run questions after creating an account. Answers set the daily goals and are saved
-// on the account (localStorage + data/accounts.csv). Every question can be skipped.
 export default function Onboarding() {
   const navigate = useNavigate()
   const account = currentAccount()
@@ -115,7 +112,6 @@ export default function Onboarding() {
   const goals = planGoals(profile)
   const calculated = Boolean(dailyCalories(profile))
 
-  // What the step needs before Continue lights up, plus the mascot's line for it.
   const view = {
     name: {
       ready: true,
@@ -225,7 +221,6 @@ export default function Onboarding() {
   return (
     <div className="flex min-h-dvh justify-center bg-paper sm:items-center sm:py-8">
       <div className="flex min-h-dvh w-full max-w-[460px] flex-col bg-white px-6 pt-5 pb-6 sm:min-h-[760px] sm:rounded-3xl sm:border sm:border-line sm:shadow-xl">
-        {/* Progress */}
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -246,7 +241,6 @@ export default function Onboarding() {
           </span>
         </div>
 
-        {/* Question */}
         <div className="mt-6">
           {id === 'name' && <Buddy mood="hello" size={110} className="mt-4 mb-6" />}
           <h1 className={cx('text-[26px] leading-tight font-extrabold', id === 'name' && 'text-center')}>{view.title}</h1>
@@ -348,10 +342,8 @@ export default function Onboarding() {
           </div>
         </div>
 
-        {/* Mascot reaction */}
         <div className="grid flex-1 place-items-center py-6">{id !== 'name' && <Buddy says={view.says} mood={view.mood} />}</div>
 
-        {/* Actions */}
         <Button className="w-full py-3" onClick={next} disabled={!view.ready}>
           {id === 'name' ? 'Let’s start' : id === 'plan' ? 'Start using Leanlie' : 'Continue'}
         </Button>
