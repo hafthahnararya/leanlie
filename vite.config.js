@@ -41,6 +41,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), accountsCsvFile()],
   server: {
     // Writing the CSV shouldn't make the page reload.
-    watch: { ignored: ['**/data/**'] },
+    // Only the root data/ folder (the accounts CSV), not src/data.
+    watch: { ignored: (file) => path.resolve(file).startsWith(path.resolve('data') + path.sep) },
   },
 })

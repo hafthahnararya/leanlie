@@ -3,6 +3,7 @@
 
 import { addDays, today } from '../lib/dates'
 import { per100g, portionNutrition } from '../lib/nutrition'
+import { load, save } from '../lib/storage'
 
 export const KEYS = {
   recipes: 'recipes',
@@ -250,3 +251,25 @@ function createSeed() {
 }
 
 export const SEED = createSeed()
+
+// Demo data saved before more dishes were added keeps winning over SEED, so
+// browsers that already opened the app would never see them. Once per browser,
+// add the dishes that are new in this version; the user's own batches and
+// anything they discarded on purpose stay as they are.
+const SEED_VERSION = 2
+const ADDED_IN_V2 = {
+  recipes: ['ayam-bakar', 'sayur-bening', 'nasi-goreng', 'tahu-tumis', 'telur-dadar', 'tempe-bacem'],
+  batches: ['batch-5', 'batch-6', 'batch-7', 'batch-8', 'batch-9', 'batch-10'],
+}
+
+export function upgradeSavedDemo() {
+  if (load('seed-version', 1) >= SEED_VERSION) return
+  for (const key of ['recipes', 'batches']) {
+    const saved = load(KEYS[key], null)
+    if (!Array.isArray(saved)) continue
+    const have = new Set(saved.map((item) => item.id))
+    const missing = SEED[key].filter((item) => ADDED_IN_V2[key].includes(item.id) && !have.has(item.id))
+    if (missing.length) save(KEYS[key], [...saved, ...missing])
+  }
+  save('seed-version', SEED_VERSION)
+}
