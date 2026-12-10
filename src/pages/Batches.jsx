@@ -40,7 +40,7 @@ function BatchCard({ batch, onLog, onDiscard, onPhoto }) {
   const age = daysBetween(batch.cookedOn, today())
 
   return (
-    <article className="flex min-w-0 flex-[0_0_100%] flex-col overflow-hidden rounded-2xl border border-line bg-white md:flex-[0_0_calc((100%-20px)/2)] desk:flex-[0_0_calc((100%-40px)/3)] wide:flex-[0_0_calc((100%-60px)/4)]">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white">
       <div className="relative aspect-[16/10] bg-mint">
         <DishImage src={batch.photo || batch.image} name={batch.name} alt={batch.name} className="block h-full w-full object-cover" />
         <label className="absolute bottom-2.5 right-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-[11px] py-[5px] text-xs font-extrabold text-pine-700">
@@ -147,8 +147,8 @@ export default function Batches() {
                   <span>{label}</span>
                   {label !== formatLong(group.date) && <small className="text-[13px] font-bold text-muted">{formatLong(group.date)}</small>}
                 </h2>
-                {/* Fixed-width cards, centered, so a day with one dish sits in the middle. */}
-                <div className="flex flex-wrap justify-center gap-5">
+                {/* Cards line up from the left, ~260–340px wide, so a day's dishes read as one row. */}
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
                   {group.items.map((batch) => (
                     <BatchCard
                       key={batch.id}

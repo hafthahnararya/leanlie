@@ -80,6 +80,91 @@ const recipes = [
       { ingredientId: 'bumbu', grams: 80, state: 'raw' },
     ],
   },
+  {
+    id: 'ayam-bakar',
+    image: '/food/discover-06.jpg',
+    name: 'Ayam Bakar Madu',
+    servings: 4,
+    potWeight: DEFAULT_POT,
+    cookedWeight: 640,
+    items: [
+      { ingredientId: 'chicken-thigh', grams: 800, state: 'raw' },
+      { ingredientId: 'kecap', grams: 50, state: 'raw' },
+      { ingredientId: 'bumbu', grams: 60, state: 'raw' },
+      { ingredientId: 'oil', grams: 15, state: 'raw' },
+    ],
+  },
+  {
+    id: 'sayur-bening',
+    image: '/food/discover-05.jpg',
+    name: 'Sayur Bening Bayam',
+    servings: 4,
+    potWeight: DEFAULT_POT,
+    cookedWeight: 1400,
+    items: [
+      { ingredientId: 'bayam', grams: 250, state: 'raw' },
+      { ingredientId: 'carrot', grams: 100, state: 'raw' },
+      { ingredientId: 'bumbu', grams: 30, state: 'raw' },
+    ],
+  },
+  {
+    id: 'nasi-goreng',
+    image: '/food/discover-01.jpg',
+    name: 'Nasi Goreng Kampung',
+    servings: 3,
+    potWeight: DEFAULT_POT,
+    cookedWeight: 820,
+    items: [
+      { ingredientId: 'rice', grams: 250, state: 'raw' },
+      { ingredientId: 'egg', grams: 100, state: 'raw' },
+      { ingredientId: 'kecap', grams: 30, state: 'raw' },
+      { ingredientId: 'oil', grams: 25, state: 'raw' },
+      { ingredientId: 'bumbu', grams: 40, state: 'raw' },
+    ],
+  },
+  {
+    id: 'tahu-tumis',
+    image: '/food/discover-11.jpg',
+    name: 'Tumis Tahu Sayur',
+    servings: 3,
+    potWeight: DEFAULT_POT,
+    cookedWeight: 560,
+    items: [
+      { ingredientId: 'tofu', grams: 300, state: 'raw' },
+      { ingredientId: 'carrot', grams: 120, state: 'raw' },
+      { ingredientId: 'kangkung', grams: 150, state: 'raw' },
+      { ingredientId: 'kecap', grams: 30, state: 'raw' },
+      { ingredientId: 'oil', grams: 20, state: 'raw' },
+    ],
+  },
+  {
+    id: 'telur-dadar',
+    image: '/food/discover-12.jpg',
+    name: 'Telur Dadar Sayur',
+    servings: 2,
+    potWeight: DEFAULT_POT,
+    cookedWeight: 380,
+    items: [
+      { ingredientId: 'egg', grams: 300, state: 'raw' },
+      { ingredientId: 'carrot', grams: 50, state: 'raw' },
+      { ingredientId: 'bayam', grams: 50, state: 'raw' },
+      { ingredientId: 'oil', grams: 10, state: 'raw' },
+    ],
+  },
+  {
+    id: 'tempe-bacem',
+    image: '/food/discover-04.jpg',
+    name: 'Tempe Bacem',
+    servings: 4,
+    potWeight: DEFAULT_POT,
+    cookedWeight: 480,
+    items: [
+      { ingredientId: 'tempe', grams: 400, state: 'raw' },
+      { ingredientId: 'kecap', grams: 70, state: 'raw' },
+      { ingredientId: 'bumbu', grams: 50, state: 'raw' },
+      { ingredientId: 'oil', grams: 20, state: 'raw' },
+    ],
+  },
 ]
 
 function makeBatch(id, recipeId, cookedOn, eatenBefore = 0) {
@@ -107,6 +192,13 @@ function createSeed() {
     makeBatch('batch-2', 'tempe-orek', day1, 0),
     makeBatch('batch-3', 'nasi-putih', day0, 0),
     makeBatch('batch-4', 'sayur-lodeh', addDays(day0, -3), 500),
+    // A few dishes per day, like a real week of home cooking.
+    makeBatch('batch-5', 'ayam-bakar', day0, 160),
+    makeBatch('batch-6', 'sayur-bening', day0, 0),
+    makeBatch('batch-7', 'nasi-goreng', day1, 300),
+    makeBatch('batch-8', 'tahu-tumis', day1, 180),
+    makeBatch('batch-9', 'telur-dadar', addDays(day0, -2), 190),
+    makeBatch('batch-10', 'tempe-bacem', addDays(day0, -3), 300),
   ]
 
   let seq = 0

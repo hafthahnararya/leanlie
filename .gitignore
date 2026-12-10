@@ -3,4 +3,4 @@ dist
 .DS_Store
 
 # Local account copy written by the dev server (test emails + password hashes)
-data/
+/data/
