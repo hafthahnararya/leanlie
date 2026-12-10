@@ -1,76 +1,44 @@
 # Leanlie
 
-Calorie tracker for home cooks, built around cooked batches: build a recipe, weigh the cooked pot,
-then log portions by weight. React + Vite + React Router + Tailwind CSS v4. All data lives in localStorage.
+A calorie tracker for home cooks. Cook a recipe as a batch, weigh the pot, then log your portions by weight.
+Made for the Web Design Essentials final project. It is a frontend-only prototype: everything is saved in the browser (localStorage), there is no backend.
 
-## Run it
+Built with React, Vite, React Router and Tailwind CSS.
+
+## How to run
+
+You need Node.js installed.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Dropping it into an existing Vite + React project
+Then open the link it shows (usually http://localhost:5173).
 
-1. Copy `src/` over your `src/` (it has its own `main.jsx`, `App.jsx` and `index.css`).
-2. Copy `public/favicon.svg`.
-3. Add the Nunito font link from `index.html` to your own `index.html`.
-4. `npm install react-router-dom tailwind-merge` and `npm install -D tailwindcss @tailwindcss/vite`
-5. Add the Tailwind plugin to `vite.config.js` (or just copy this project's `vite.config.js`):
+To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the "Network" link on the phone.
 
-   ```js
-   import tailwindcss from '@tailwindcss/vite'
-   export default defineConfig({ plugins: [react(), tailwindcss()] })
-   ```
+## Pages
 
-## Styling
-
-Everything is Tailwind classes. The brand colours and extra breakpoints live in the `@theme` block
-in `src/index.css`, so you can write `bg-pine-700`, `text-muted`, `border-line`, `desk:grid-cols-4`
-and so on. Shared pieces (Button, Card, Tag, Chip, inputs) are in `src/components/ui.jsx`.
-
-## How the data works
-
-- No Context. Each page reads what it needs with `useStoredState(key, seed)`, a `useState`
-  that loads from localStorage on mount and saves on every change (`src/hooks/useStoredState.js`).
-  Pages unmount when you switch routes, so every page starts from the latest saved data.
-- Keys are prefixed `leanlie:` (see `KEYS` in `src/data/seed.js`).
-- First run loads dummy data generated relative to today (`src/data/seed.js`).
-  Settings → "Reset demo data" clears it and reloads the sample data.
-- Toasts use a window event (`toast()` in `src/components/Toaster.jsx`), so no provider is needed.
-
-## Structure
-
-```
-src/
-  App.jsx                 routes
-  components/             Layout (sidebar), modals, charts, small UI pieces
-  pages/
-    dashboard/            Dashboard + its cards
-    recipes/              recipe list, editor, nutrition panel
-    chef/                 Chef AI chat + scripted replies
-    Discover.jsx          Find recipes
-    Batches.jsx
-    Settings.jsx
-  lib/                    pure helpers: nutrition maths, dates, logbook, storage
-  data/                   ingredient table, discover recipes, seed data
-  index.css               Tailwind import + theme (colours, breakpoints)
-```
-
-## Routes
-
-| Path | Page |
+| Page | What it does |
 | --- | --- |
-| `/` | Dashboard (`?day=YYYY-MM-DD` picks a past day) |
-| `/discover` | Find recipes |
-| `/recipes`, `/recipes/:recipeId` | Recipe builder |
-| `/chef` | Chef AI |
-| `/batches` | Batches |
-| `/settings` | Settings |
-| `/logged-out` | Logged-out screen (from Settings → Log out) |
+| Sign in / Sign up | Local accounts saved in the browser. Google and Apple buttons sign in to a demo account. |
+| Onboarding | A few questions after sign up that set your daily calorie and macro goals. |
+| Dashboard | Calories left today, macros, weekly chart, body progress, today's log. A short tutorial runs the first time. |
+| Find recipes | Browse dishes and save them to your recipes. |
+| Recipes | Build a recipe from ingredients and see the calories per serving and per 100 g. |
+| Batches | Everything you cooked, grouped by day, with how much is left. |
+| Scan food | Phone: take a photo with the camera. Desktop: upload a photo. Then log the dish. |
+| Chef AI | Chat for cooking ideas, plus today's calorie budget. |
+| Settings | Goals, profile, reminders, download accounts as CSV, log out, reset demo data. |
 
-Nutrition numbers are sample values, not checked against TKPI or USDA. Chef AI replies are scripted;
-swap `chefReply` in `src/pages/chef/replies.js` for a real API call when you have one.
+## Desktop and mobile
 
-If you deploy somewhere static (Netlify, Vercel), add an SPA fallback so deep links like
-`/recipes/soto-ayam` load `index.html`.
+On a computer the menu is a sidebar on the left. On a phone there is a top bar and a bottom tab bar with a Scan button in the middle.
+
+## Notes
+
+- The app starts with demo data. Settings → Reset demo data brings it back.
+- Passwords are stored as typed because this is a local prototype, so only use test passwords.
+- Chef AI replies are scripted and the food scan guess is simulated. Both are mock-ups of the feature.
+- Nutrition numbers are sample values.
