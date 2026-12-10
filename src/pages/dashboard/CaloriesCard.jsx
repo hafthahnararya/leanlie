@@ -4,6 +4,7 @@ import { Card, CardTitle, selectClass, cx } from '../../components/ui'
 import { caloriesOn } from '../../lib/logbook'
 import { lastNDays, formatShort, weekday } from '../../lib/dates'
 import { kcal } from '../../lib/format'
+import useIsPhone from '../../hooks/useIsPhone'
 
 const RANGES = [
   { days: 7, label: 'Last 7 days' },
@@ -13,10 +14,10 @@ const RANGES = [
 
 function Stat({ label, value, note }) {
   return (
-    <div className="rounded-xl bg-mint px-3 py-2.5">
-      <small className="block text-xs font-bold text-muted">{label}</small>
-      <b className="text-xl font-extrabold leading-tight tabular-nums">{value}</b>
-      <span className="block text-xs font-bold text-muted tabular-nums">{note}</span>
+    <div className="min-w-0 rounded-xl bg-mint px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <small className="block text-[11px] font-bold leading-tight text-muted sm:text-xs">{label}</small>
+      <b className="block text-lg font-extrabold leading-tight tabular-nums sm:text-xl">{value}</b>
+      <span className="block text-[11px] font-bold text-muted tabular-nums sm:text-xs">{note}</span>
     </div>
   )
 }
@@ -32,6 +33,7 @@ function LegendDot({ className, children }) {
 
 export default function CaloriesCard({ logs, history, goal, selectedDate, onSelectDate }) {
   const [range, setRange] = useState(7)
+  const isPhone = useIsPhone()
 
   const days = lastNDays(range).map((date) => ({ date, kcal: caloriesOn(logs, history, date) }))
   const previous = days.slice(0, -1)
@@ -41,7 +43,7 @@ export default function CaloriesCard({ logs, history, goal, selectedDate, onSele
   const diff = average - goal
 
   return (
-    <Card>
+    <Card className="max-md:rounded-3xl max-md:px-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <CardTitle className="mb-0" title="Calories" subtitle="kcal per day, dashed line is your goal" />
         <select
@@ -58,12 +60,12 @@ export default function CaloriesCard({ logs, history, goal, selectedDate, onSele
         </select>
       </div>
 
-      <CaloriesChart days={days} goal={goal} selectedDate={selectedDate} onSelect={onSelectDate} />
+      <CaloriesChart days={days} goal={goal} selectedDate={selectedDate} onSelect={onSelectDate} compact={isPhone} />
 
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-        <Stat label="Average per day" value={`${kcal(average)} kcal`} note={`${kcal(Math.abs(diff))} ${diff <= 0 ? 'under' : 'over'} goal`} />
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-2.5">
+        <Stat label="Avg kcal / day" value={kcal(average)} note={`${kcal(Math.abs(diff))} ${diff <= 0 ? 'under' : 'over'}`} />
         <Stat label="Days over goal" value={`${overCount} of ${previous.length}`} note="Before today" />
-        <Stat label="Highest day" value={`${kcal(highest.kcal)} kcal`} note={range > 7 ? formatShort(highest.date) : weekday(highest.date)} />
+        <Stat label="Highest kcal" value={kcal(highest.kcal)} note={range > 7 ? formatShort(highest.date) : weekday(highest.date)} />
       </div>
 
       <div className="mt-2.5 flex flex-wrap gap-4 text-xs font-bold text-muted">

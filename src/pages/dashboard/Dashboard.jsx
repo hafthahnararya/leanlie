@@ -12,7 +12,7 @@ import CaloriesCard from './CaloriesCard'
 import BodyProgressCard from './BodyProgressCard'
 import DayLog from './DayLog'
 import MealIdea, { pickIdea } from './MealIdea'
-import MobileToday from './MobileToday'
+import MobileToday, { WeekRow } from './MobileToday'
 import { currentAccount } from '../../lib/session'
 import useStoredState from '../../hooks/useStoredState'
 import { KEYS, SEED } from '../../data/seed'
@@ -92,15 +92,12 @@ export default function Dashboard() {
       <MobileToday
         account={currentAccount()}
         date={date}
-        onSelectDate={selectDate}
         eaten={eaten}
         totals={totals}
         goals={goals}
         hasDetail={hasDetail}
         weights={weights}
         profile={settings.profile}
-        logs={logs}
-        history={history}
         onLog={() => openLog()}
       />
 
@@ -120,6 +117,8 @@ export default function Dashboard() {
 
       <div className="mt-4 grid items-start gap-4 md:mt-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 gap-4">
+          <WeekRow logs={logs} history={history} goal={goals.kcal} date={date} onSelect={selectDate} />
+
           <Card data-tour="today" className="hidden border-[#bfd9c5] bg-[#e9f4ea] px-[22px] md:block">
             <CardTitle title={relativeDay(date)} />
             <div className="grid justify-items-center gap-6 md:grid-cols-[160px_minmax(0,1fr)] md:items-start md:justify-items-stretch">
@@ -142,12 +141,20 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <Card as="aside" data-tour="today-log" className="order-first flex flex-col gap-5 lg:order-none">
+        <Card
+          as="aside"
+          data-tour="today-log"
+          className="order-first flex flex-col gap-5 max-md:rounded-3xl max-md:px-4 lg:order-none"
+        >
           {isToday && <MealIdea meal={meal} idea={idea} kcalLeft={kcalLeft} onLog={logIdea} />}
-          <section>
+          {/* On a phone the log comes first: it's what you check right after logging a meal. */}
+          <section className="max-md:order-first">
+            <div className="mb-3 md:hidden">
+              <DayPicker value={date} onChange={selectDate} />
+            </div>
             <CardTitle
               className="mb-2"
-              title={`Logged ${isToday ? 'today' : 'that day'}`}
+              title={`Logged ${isToday ? 'today' : relativeDay(date) === 'Yesterday' ? 'yesterday' : 'that day'}`}
               subtitle={`${plural(entries.length, 'portion')}${entries.length ? ` · ${kcal(totals.kcal)} kcal` : ''}`}
             />
             <DayLog

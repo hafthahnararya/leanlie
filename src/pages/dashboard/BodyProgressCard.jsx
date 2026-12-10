@@ -3,6 +3,7 @@ import WeightChart from '../../components/WeightChart'
 import { Card, CardTitle, selectClass, cx } from '../../components/ui'
 import { formatShort } from '../../lib/dates'
 import { signed } from '../../lib/format'
+import useIsPhone from '../../hooks/useIsPhone'
 
 const RANGES = [
   { id: 'week', label: 'This week', days: 7, text: 'this week' },
@@ -14,6 +15,7 @@ const RANGES = [
 export default function BodyProgressCard({ weights, profile }) {
   const [rangeId, setRangeId] = useState('6w')
   const range = RANGES.find((r) => r.id === rangeId)
+  const isPhone = useIsPhone()
 
   const points = range.days === Infinity ? weights : weights.slice(-range.days)
   const first = points[0]
@@ -33,7 +35,7 @@ export default function BodyProgressCard({ weights, profile }) {
   ]
 
   return (
-    <Card>
+    <Card className="max-md:rounded-3xl max-md:px-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <CardTitle className="mb-0" title="Body progress" subtitle={`Weight and body stats since ${since}`} />
         <select
@@ -59,19 +61,19 @@ export default function BodyProgressCard({ weights, profile }) {
         </span>
       </div>
 
-      <WeightChart points={points} useWeekdays={range.id === 'week'} />
+      <WeightChart points={points} useWeekdays={range.id === 'week'} compact={isPhone} />
 
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-2.5">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-[14px] border-[1.5px] border-line bg-paper px-3 py-2.5">
-            <small className="block text-xs font-extrabold text-muted">{t.label}</small>
+          <div key={t.label} className="min-w-0 rounded-[14px] border-[1.5px] border-line bg-paper px-2.5 py-2 sm:px-3 sm:py-2.5">
+            <small className="block text-[11px] font-extrabold text-muted sm:text-xs">{t.label}</small>
             <b className="my-0.5 block text-lg tabular-nums">
               {t.to.toFixed(1)}
-              {t.unit && ` ${t.unit}`}
+              {t.unit && <small className="text-sm"> {t.unit}</small>}
             </b>
-            <span className="text-xs font-bold text-pine-700 tabular-nums">
+            <span className="text-[11px] font-bold text-pine-700 tabular-nums sm:text-xs">
               {signed(t.to - t.from)}
-              {t.unit && ` ${t.unit}`} since {since}
+              {t.unit && ` ${t.unit}`}
             </span>
           </div>
         ))}

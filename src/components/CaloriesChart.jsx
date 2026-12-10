@@ -1,13 +1,15 @@
 import { kcal } from '../lib/format'
 import { formatShort, weekday } from '../lib/dates'
 
-const WIDTH = 640
 const HEIGHT = 260
 const MAX = 2400
+const HALO = { stroke: '#fff', strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' }
 
-export default function CaloriesChart({ days, goal, selectedDate, onSelect }) {
+// `compact` draws on a narrower canvas so the labels stay readable on a phone.
+export default function CaloriesChart({ days, goal, selectedDate, onSelect, compact = false }) {
+  const WIDTH = compact ? 360 : 640
   const dense = days.length > 7
-  const labelEvery = days.length > 14 ? 5 : 1
+  const labelEvery = compact ? (days.length > 14 ? 7 : days.length > 7 ? 3 : 1) : days.length > 14 ? 5 : 1
   const base = HEIGHT - (dense ? 30 : 48)
   const slot = (WIDTH - 40) / days.length
   const barWidth = Math.min(50, slot * 0.64)
@@ -23,14 +25,7 @@ export default function CaloriesChart({ days, goal, selectedDate, onSelect }) {
       </defs>
 
       {[0, 500, 1000, 1500].map((v) => (
-        <g key={v}>
-          <line x1="8" x2={WIDTH - 8} y1={y(v)} y2={y(v)} stroke={v ? '#DCE7DF' : '#B9CDBE'} strokeWidth="1.5" />
-          {v > 0 && (
-            <text x={WIDTH - 4} y={y(v) - 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#55705F">
-              {kcal(v)}
-            </text>
-          )}
-        </g>
+        <line key={v} x1="8" x2={WIDTH - 8} y1={y(v)} y2={y(v)} stroke={v ? '#DCE7DF' : '#B9CDBE'} strokeWidth="1.5" />
       ))}
 
       {days.map((day, i) => {
@@ -56,7 +51,7 @@ export default function CaloriesChart({ days, goal, selectedDate, onSelect }) {
               strokeWidth="2"
             />
             {!dense && (
-              <text x={cx} y={base + 21} textAnchor="middle" fontSize="16" fontWeight="800" fill={over ? '#8F2447' : '#16301F'}>
+              <text x={cx} y={base + 21} textAnchor="middle" fontSize={compact ? 13 : 16} fontWeight="800" fill={over ? '#8F2447' : '#16301F'}>
                 {kcal(day.kcal)}
               </text>
             )}
@@ -77,8 +72,15 @@ export default function CaloriesChart({ days, goal, selectedDate, onSelect }) {
         )
       })}
 
+      {/* Axis labels go on top of the bars, with a white halo so they stay readable. */}
+      {[500, 1000, 1500].map((v) => (
+        <text key={v} x={WIDTH - 4} y={y(v) - 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#55705F" {...HALO}>
+          {kcal(v)}
+        </text>
+      ))}
+
       <line x1="8" x2={WIDTH - 8} y1={y(goal)} y2={y(goal)} stroke="#8F2447" strokeWidth="1.5" strokeDasharray="6 5" />
-      <text x="8" y={y(goal) - 6} fontSize="13" fontWeight="800" fill="#8F2447">
+      <text x="8" y={y(goal) - 6} fontSize="13" fontWeight="800" fill="#8F2447" {...HALO}>
         Goal {kcal(goal)}
       </text>
     </svg>

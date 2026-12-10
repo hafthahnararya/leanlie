@@ -1,13 +1,14 @@
 import { formatShort, weekday } from '../lib/dates'
 
-const W = 440
 const H = 190
 const LEFT = 46
 const RIGHT = 20
 const BOTTOM = H - 28
 const TOP = 22
 
-export default function WeightChart({ points, useWeekdays }) {
+// `compact` draws on a narrower canvas so the labels stay readable on a phone.
+export default function WeightChart({ points, useWeekdays, compact = false }) {
+  const W = compact ? 320 : 440
   const last = points.length - 1
   const dense = points.length > 10
   const weights = points.map((p) => p.weight)
@@ -26,7 +27,7 @@ export default function WeightChart({ points, useWeekdays }) {
   const line = xy.map((p) => p.join(',')).join(' ')
   const area = `${xy[0][0]},${BOTTOM} ${line} ${xy[last][0]},${BOTTOM}`
 
-  const labelEvery = dense ? Math.ceil(points.length / 6) : 1
+  const labelEvery = dense ? Math.ceil(points.length / (compact ? 4 : 6)) : 1
   const labelIndexes = points.map((p, i) => i).filter((i) => i === last || (i % labelEvery === 0 && last - i >= labelEvery))
   const labelFor = (i) => (i === last ? 'Today' : useWeekdays ? weekday(points[i].date) : formatShort(points[i].date))
 

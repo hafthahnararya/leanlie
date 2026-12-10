@@ -24,7 +24,7 @@ export default function DayLog({ entries, goal, canEdit, onLog, onEdit, onRemove
 
   return (
     <>
-      <div className="max-h-[420px] overflow-y-auto pr-1.5 [scrollbar-color:var(--color-pine-300)_transparent] [scrollbar-width:thin]">
+      <div className="md:max-h-[420px] md:overflow-y-auto md:pr-1.5[scrollbar-color:var(--color-pine-300)_transparent] [scrollbar-width:thin]">
         {MEALS.map((meal) => {
           const group = entries.filter((e) => mealOf(e.time) === meal)
           if (!group.length) return null
