@@ -119,13 +119,15 @@ export default function Discover() {
           </div>
         )}
 
+        {/* Cards stay ~220–280px wide: more per row on big screens instead of huge cards. */}
         {results.length ? (
-          <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 tab:grid-cols-3 desk:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4">
             {results.map((item) => {
               const savedId = saved[item.id] && recipes.some((r) => r.id === saved[item.id]) ? saved[item.id] : null
               return (
                 <Card as="article" key={item.id} className="group flex flex-col overflow-hidden p-0">
-                  <div className="relative aspect-[4/3] overflow-hidden">
+                  {/* Square, like the photos, so the whole plate shows instead of a zoomed-in crop. */}
+                  <div className="relative aspect-square overflow-hidden">
                     <DishImage
                       src={item.image}
                       name={item.name}
