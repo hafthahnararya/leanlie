@@ -6,7 +6,6 @@ const RIGHT = 20
 const BOTTOM = H - 28
 const TOP = 22
 
-// `compact` draws on a narrower canvas so the labels stay readable on a phone.
 export default function WeightChart({ points, useWeekdays, compact = false }) {
   const W = compact ? 320 : 440
   const last = points.length - 1

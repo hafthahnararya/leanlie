@@ -2,19 +2,12 @@ import { useState } from 'react'
 import Icon from '../../components/Icon'
 import MacroSplit from '../../components/MacroSplit'
 import { Button, Card, Field, StepNumber, inputClass } from '../../components/ui'
-import { per100g, recipeRawWeight, recipeTotals } from '../../lib/nutrition'
+import { per100g, recipeRawWeight, recipeTotals, scale } from '../../lib/nutrition'
 import { kcal, plural } from '../../lib/format'
 
 export default function NutritionPanel({ recipe, onChange, onCook }) {
   const estimate = !recipe.items.length && recipe.estimate
-  const totals = estimate
-    ? {
-        kcal: estimate.kcal * recipe.servings,
-        protein: estimate.protein * recipe.servings,
-        carbs: estimate.carbs * recipe.servings,
-        fat: estimate.fat * recipe.servings,
-      }
-    : recipeTotals(recipe)
+  const totals = estimate ? scale(estimate, recipe.servings) : recipeTotals(recipe)
   const [gross, setGross] = useState(recipe.cookedWeight ? String(recipe.cookedWeight + recipe.potWeight) : '')
 
   const updateGross = (value) => {

@@ -1,6 +1,15 @@
 import { findIngredient } from '../data/ingredients'
 
-const EMPTY = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+export const MEALS = ['Breakfast', 'Lunch', 'Dinner']
+
+export function scale(n, factor) {
+  return {
+    kcal: n.kcal * factor,
+    protein: n.protein * factor,
+    carbs: n.carbs * factor,
+    fat: n.fat * factor,
+  }
+}
 
 export function rawGrams(item) {
   const ingredient = findIngredient(item.ingredientId)
@@ -10,14 +19,8 @@ export function rawGrams(item) {
 
 export function itemNutrition(item) {
   const ingredient = findIngredient(item.ingredientId)
-  if (!ingredient) return { ...EMPTY }
-  const factor = rawGrams(item) / 100
-  return {
-    kcal: ingredient.kcal * factor,
-    protein: ingredient.protein * factor,
-    carbs: ingredient.carbs * factor,
-    fat: ingredient.fat * factor,
-  }
+  if (!ingredient) return { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  return scale(ingredient, rawGrams(item) / 100)
 }
 
 export function addUp(list) {
@@ -28,7 +31,7 @@ export function addUp(list) {
       carbs: sum.carbs + n.carbs,
       fat: sum.fat + n.fat,
     }),
-    { ...EMPTY },
+    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
   )
 }
 
@@ -41,24 +44,11 @@ export function recipeRawWeight(recipe) {
 }
 
 export function per100g(recipe) {
-  const totals = recipeTotals(recipe)
-  const cooked = recipe.cookedWeight || 1
-  return {
-    kcal: (totals.kcal / cooked) * 100,
-    protein: (totals.protein / cooked) * 100,
-    carbs: (totals.carbs / cooked) * 100,
-    fat: (totals.fat / cooked) * 100,
-  }
+  return scale(recipeTotals(recipe), 100 / (recipe.cookedWeight || 1))
 }
 
 export function portionNutrition(per100, grams) {
-  const factor = grams / 100
-  return {
-    kcal: per100.kcal * factor,
-    protein: per100.protein * factor,
-    carbs: per100.carbs * factor,
-    fat: per100.fat * factor,
-  }
+  return scale(per100, grams / 100)
 }
 
 export function macroCalories({ protein, carbs, fat }) {
@@ -71,5 +61,3 @@ export function mealOf(time) {
   if (hour < 16) return 'Lunch'
   return 'Dinner'
 }
-
-export const MEALS = ['Breakfast', 'Lunch', 'Dinner']

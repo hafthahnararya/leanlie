@@ -1,6 +1,4 @@
 export const kcal = (n) => Math.round(n).toLocaleString('en-US')
-// Same rounding as kcal, named for grams and other plain counts.
-export const num = kcal
 
 export const signed = (n) => {
   if (n > 0.049) return `+${n.toFixed(1)}`

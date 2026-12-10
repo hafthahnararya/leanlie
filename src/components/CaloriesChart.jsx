@@ -3,13 +3,11 @@ import { formatShort, weekday } from '../lib/dates'
 
 const HEIGHT = 260
 const MAX = 2400
-const HALO = { stroke: '#fff', strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' }
 
-// `compact` draws on a narrower canvas so the labels stay readable on a phone.
 export default function CaloriesChart({ days, goal, selectedDate, onSelect, compact = false }) {
   const WIDTH = compact ? 360 : 640
   const dense = days.length > 7
-  const labelEvery = compact ? (days.length > 14 ? 7 : days.length > 7 ? 3 : 1) : days.length > 14 ? 5 : 1
+  const labelEvery = dense ? Math.ceil(days.length / (compact ? 5 : 14)) : 1
   const base = HEIGHT - (dense ? 30 : 48)
   const slot = (WIDTH - 40) / days.length
   const barWidth = Math.min(50, slot * 0.64)
@@ -72,15 +70,14 @@ export default function CaloriesChart({ days, goal, selectedDate, onSelect, comp
         )
       })}
 
-      {/* Axis labels go on top of the bars, with a white halo so they stay readable. */}
       {[500, 1000, 1500].map((v) => (
-        <text key={v} x={WIDTH - 4} y={y(v) - 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#55705F" {...HALO}>
+        <text key={v} x={WIDTH - 4} y={y(v) - 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#55705F" stroke="#fff" strokeWidth="3" paintOrder="stroke">
           {kcal(v)}
         </text>
       ))}
 
       <line x1="8" x2={WIDTH - 8} y1={y(goal)} y2={y(goal)} stroke="#8F2447" strokeWidth="1.5" strokeDasharray="6 5" />
-      <text x="8" y={y(goal) - 6} fontSize="13" fontWeight="800" fill="#8F2447" {...HALO}>
+      <text x="8" y={y(goal) - 6} fontSize="13" fontWeight="800" fill="#8F2447" stroke="#fff" strokeWidth="3" paintOrder="stroke">
         Goal {kcal(goal)}
       </text>
     </svg>

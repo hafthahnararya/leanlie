@@ -23,6 +23,10 @@ export function findIngredient(id) {
   return INGREDIENTS.find((item) => item.id === id)
 }
 
+export function shortName(id) {
+  return findIngredient(id).name.split(' (')[0].split(',')[0]
+}
+
 export function searchIngredients(query) {
   const q = query.trim().toLowerCase()
   if (!q) return []

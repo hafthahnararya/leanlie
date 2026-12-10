@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Mascot from './Mascot'
+import { cx } from './ui'
 
 const STEPS = [
   { target: 'today', title: 'Your day at a glance', text: 'The ring shows how many calories you have left today. The tiles under it track protein, carbs and fat.' },
@@ -70,10 +71,10 @@ export default function Tour({ onDone }) {
 
       <div
         key={index}
-        className={
-          'absolute left-1/2 flex w-[calc(100%-32px)] max-w-[380px] -translate-x-1/2 animate-pop gap-3 rounded-2xl bg-pine-900 p-4 text-white shadow-2xl ' +
-          (tipAtTop ? 'top-4' : 'bottom-4')
-        }
+        className={cx(
+          'absolute left-1/2 flex w-[calc(100%-32px)] max-w-[380px] -translate-x-1/2 animate-pop gap-3 rounded-2xl bg-pine-900 p-4 text-white shadow-2xl',
+          tipAtTop ? 'top-4' : 'bottom-4',
+        )}
       >
         <div className="flex-1">
           <p className="text-xs font-bold text-mint">

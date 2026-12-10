@@ -27,6 +27,12 @@ export function createAccount({ name, email, password }) {
   return account
 }
 
+export function initials(account) {
+  const words = (account?.name || '').trim().split(/\s+/).filter(Boolean)
+  if (words.length) return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  return (account?.email?.[0] || '?').toUpperCase()
+}
+
 export function checkPassword(email, password) {
   const account = findAccount(email)
   return account && account.password === password ? account : null

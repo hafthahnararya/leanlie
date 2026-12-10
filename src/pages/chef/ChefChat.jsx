@@ -5,15 +5,13 @@ import Mascot from '../../components/Mascot'
 import { Button, Card, CardTitle, Chip, Tag, inputClass, cx } from '../../components/ui'
 import useStoredState from '../../hooks/useStoredState'
 import { KEYS, SEED } from '../../data/seed'
-import { findIngredient } from '../../data/ingredients'
+import { shortName } from '../../data/ingredients'
 import { per100g, recipeTotals } from '../../lib/nutrition'
 import { makeId } from '../../lib/storage'
 import { kcal } from '../../lib/format'
 import { dayTotals } from '../../lib/logbook'
 import { today } from '../../lib/dates'
 import { chefReply, OPENING_QUESTION, SUGGESTIONS } from './replies'
-
-const shortName = (name) => name.split(' (')[0].split(',')[0]
 
 function RecipePreview({ recipe }) {
   const totals = recipeTotals(recipe)
@@ -28,7 +26,7 @@ function RecipePreview({ recipe }) {
       <div className="flex flex-wrap gap-1.5">
         {recipe.items.map((item) => (
           <span key={item.ingredientId} className="rounded-full border-[1.5px] border-line bg-white px-2.5 py-0.5 text-[13px] font-semibold text-pine-700">
-            {shortName(findIngredient(item.ingredientId).name)} {item.grams} g
+            {shortName(item.ingredientId)} {item.grams} g
           </span>
         ))}
       </div>

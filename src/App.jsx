@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireSignIn from './components/RequireSignIn'
 import Dashboard from './pages/dashboard/Dashboard'
@@ -19,7 +19,6 @@ export default function App() {
       <Route path="signin" element={<SignIn />} />
       <Route path="signup" element={<SignUp />} />
       <Route path="onboarding" element={<Onboarding />} />
-      <Route path="logged-out" element={<Navigate to="/signin" replace />} />
       <Route element={<RequireSignIn />}>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />

@@ -206,8 +206,8 @@ export default function Onboarding() {
       profile: {
         ...settings.profile,
         name,
-        ...(profile.heightCm && { heightCm: profile.heightCm }),
-        ...(profile.goalWeightKg && { goalWeight: profile.goalWeightKg }),
+        heightCm: profile.heightCm || settings.profile.heightCm,
+        goalWeight: profile.goalWeightKg || settings.profile.goalWeight,
       },
     })
     updateAccount(account.id, {

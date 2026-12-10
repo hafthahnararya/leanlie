@@ -4,6 +4,7 @@ import Mascot from '../../components/Mascot'
 import Toaster from '../../components/Toaster'
 import { Field, cx, inputClass } from '../../components/ui'
 import useRouteToast from '../../hooks/useRouteToast'
+
 function FoodBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -45,21 +46,28 @@ export default function AuthShell({ title, subtitle, children, footer }) {
   )
 }
 
+const errorClass = 'border-danger focus:border-danger focus:ring-blush-100'
+
+function Note({ id, error, hint }) {
+  if (!error && !hint) return null
+  return (
+    <span id={`${id}-note`} className={cx('text-[13px] font-semibold', error ? 'text-danger' : 'text-muted')}>
+      {error || hint}
+    </span>
+  )
+}
+
 export function AuthField({ id, label, error, hint, className, ...props }) {
   return (
     <Field label={label} htmlFor={id} className={className}>
       <input
         id={id}
-        className={cx(inputClass, 'py-2.5', error && 'border-danger focus:border-danger focus:ring-blush-100')}
+        className={cx(inputClass, 'py-2.5', error && errorClass)}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? `${id}-note` : undefined}
         {...props}
       />
-      {(error || hint) && (
-        <span id={`${id}-note`} className={cx('text-[13px] font-semibold', error ? 'text-danger' : 'text-muted')}>
-          {error || hint}
-        </span>
-      )}
+      <Note id={id} error={error} hint={hint} />
     </Field>
   )
 }
@@ -72,7 +80,7 @@ export function PasswordField({ id, label = 'Password', error, hint, ...props })
         <input
           id={id}
           type={shown ? 'text' : 'password'}
-          className={cx(inputClass, 'py-2.5 pr-11', error && 'border-danger focus:border-danger focus:ring-blush-100')}
+          className={cx(inputClass, 'py-2.5 pr-11', error && errorClass)}
           aria-invalid={Boolean(error)}
           aria-describedby={error || hint ? `${id}-note` : undefined}
           {...props}
@@ -86,11 +94,7 @@ export function PasswordField({ id, label = 'Password', error, hint, ...props })
           <Icon name={shown ? 'eyeOff' : 'eye'} size={18} />
         </button>
       </div>
-      {(error || hint) && (
-        <span id={`${id}-note`} className={cx('text-[13px] font-semibold', error ? 'text-danger' : 'text-muted')}>
-          {error || hint}
-        </span>
-      )}
+      <Note id={id} error={error} hint={hint} />
     </Field>
   )
 }

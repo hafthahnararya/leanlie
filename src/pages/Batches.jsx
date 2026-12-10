@@ -109,14 +109,7 @@ export default function Batches() {
     }
   }
 
-  const groups = []
-  ;[...batches]
-    .sort((a, b) => b.cookedOn.localeCompare(a.cookedOn))
-    .forEach((batch) => {
-      const group = groups.find((g) => g.date === batch.cookedOn)
-      if (group) group.items.push(batch)
-      else groups.push({ date: batch.cookedOn, items: [batch] })
-    })
+  const dates = [...new Set(batches.map((b) => b.cookedOn))].sort().reverse()
 
   return (
     <>
@@ -137,16 +130,16 @@ export default function Batches() {
         </Card>
       ) : (
         <div className="grid gap-[34px]">
-          {groups.map((group) => {
-            const label = relativeDay(group.date)
+          {dates.map((date) => {
+            const label = relativeDay(date)
             return (
-              <section key={group.date}>
+              <section key={date}>
                 <h2 className="mb-3.5 flex items-baseline gap-3 text-lg font-extrabold after:h-px after:flex-1 after:self-center after:bg-line after:content-['']">
                   <span>{label}</span>
-                  {label !== formatLong(group.date) && <small className="text-[13px] font-bold text-muted">{formatLong(group.date)}</small>}
+                  {label !== formatLong(date) && <small className="text-[13px] font-bold text-muted">{formatLong(date)}</small>}
                 </h2>
                 <div className="flex flex-wrap justify-center gap-5">
-                  {group.items.map((batch) => (
+                  {batches.filter((b) => b.cookedOn === date).map((batch) => (
                     <BatchCard
                       key={batch.id}
                       batch={batch}

@@ -147,7 +147,6 @@ export default function Dashboard() {
           className="order-first flex flex-col gap-5 max-md:rounded-3xl max-md:px-4 lg:order-none"
         >
           {isToday && <MealIdea meal={meal} idea={idea} kcalLeft={kcalLeft} onLog={logIdea} />}
-          {/* On a phone the log comes first: it's what you check right after logging a meal. */}
           <section className="max-md:order-first">
             <div className="mb-3 md:hidden">
               <DayPicker value={date} onChange={selectDate} />

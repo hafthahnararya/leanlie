@@ -6,7 +6,7 @@ import Toaster, { toast } from './Toaster'
 import Tour from './Tour'
 import { cx } from './ui'
 import useRouteToast from '../hooks/useRouteToast'
-import { updateAccount } from '../lib/accounts'
+import { initials, updateAccount } from '../lib/accounts'
 import { currentAccount } from '../lib/session'
 
 const NAV = [
@@ -24,12 +24,6 @@ const TABS = [
   { to: '/batches', short: 'Batches', icon: 'pot', tour: 'nav-batches' },
   { to: '/recipes', short: 'Recipes', icon: 'book', tour: 'nav-recipes' },
 ]
-
-function initials(account) {
-  const words = (account?.name || '').trim().split(/\s+/).filter(Boolean)
-  if (words.length) return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-  return (account?.email?.[0] || '?').toUpperCase()
-}
 
 const linkClass = ({ isActive }) =>
   cx(

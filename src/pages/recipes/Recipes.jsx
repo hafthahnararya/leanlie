@@ -10,7 +10,7 @@ import IngredientRow from './IngredientRow'
 import NutritionPanel from './NutritionPanel'
 import useStoredState from '../../hooks/useStoredState'
 import { KEYS, SEED } from '../../data/seed'
-import { QUICK_ADD, findIngredient, searchIngredients } from '../../data/ingredients'
+import { QUICK_ADD, searchIngredients, shortName } from '../../data/ingredients'
 import DishImage from '../../components/DishImage'
 import { per100g, recipeTotals } from '../../lib/nutrition'
 import { makeId } from '../../lib/storage'
@@ -205,7 +205,7 @@ export default function Recipes() {
                         {QUICK_ADD.map((id) => (
                           <Chip key={id} onClick={() => addIngredient(id)}>
                             <Icon name="plus" size={14} />
-                            {findIngredient(id).name.split(' (')[0].split(',')[0]}
+                            {shortName(id)}
                           </Chip>
                         ))}
                       </div>

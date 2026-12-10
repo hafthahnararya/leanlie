@@ -10,6 +10,7 @@ import { currentTime, today } from '../lib/dates'
 import { kcal } from '../lib/format'
 import { makeId } from '../lib/storage'
 import { newRecipe } from '../lib/recipes'
+import { scale } from '../lib/nutrition'
 import { toast } from '../components/Toaster'
 
 const PORTIONS = [
@@ -49,13 +50,7 @@ export default function Scan() {
   }
 
   const dish = DISHES.find((d) => d.id === dishId)
-  const amount = dish && {
-    kcal: dish.kcal * portion,
-    protein: dish.protein * portion,
-    carbs: dish.carbs * portion,
-    fat: dish.fat * portion,
-    grams: dish.grams * portion,
-  }
+  const amount = dish && { ...scale(dish, portion), grams: dish.grams * portion }
 
   const savedId = dish && saved[dish.id] && recipes.some((r) => r.id === saved[dish.id]) ? saved[dish.id] : null
 

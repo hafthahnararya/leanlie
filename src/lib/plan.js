@@ -1,4 +1,5 @@
 import { DEFAULT_GOALS } from '../data/seed'
+import { roundTo } from './format'
 
 export const GOALS = [
   { id: 'lose', label: 'Lose weight', adjust: -500 },
@@ -15,7 +16,6 @@ export const ACTIVITY = [
 ]
 
 const MIN_KCAL = 1200
-const round10 = (n) => Math.round(n / 10) * 10
 
 export function dailyCalories({ goal, sex, age, heightCm, weightKg, activity }) {
   if (!age || !heightCm || !weightKg) return null
@@ -23,7 +23,7 @@ export function dailyCalories({ goal, sex, age, heightCm, weightKg, activity }) 
   const resting = 10 * weightKg + 6.25 * heightCm - 5 * age + sexOffset
   const factor = ACTIVITY.find((a) => a.id === activity)?.factor ?? 1.375
   const adjust = GOALS.find((g) => g.id === goal)?.adjust ?? 0
-  return Math.max(MIN_KCAL, round10(resting * factor + adjust))
+  return Math.max(MIN_KCAL, roundTo(resting * factor + adjust, 10))
 }
 
 export function planGoals(profile) {

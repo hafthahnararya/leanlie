@@ -1,14 +1,13 @@
-import { useSyncExternalStore } from 'react'
-
-// Matches Tailwind's md breakpoint: below 768px we lay things out for a phone.
-const query = '(max-width: 767.98px)'
-
-const subscribe = (onChange) => {
-  const list = window.matchMedia(query)
-  list.addEventListener('change', onChange)
-  return () => list.removeEventListener('change', onChange)
-}
+import { useEffect, useState } from 'react'
 
 export default function useIsPhone() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
+  const [isPhone, setIsPhone] = useState(window.innerWidth < 768)
+
+  useEffect(() => {
+    const onResize = () => setIsPhone(window.innerWidth < 768)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  return isPhone
 }

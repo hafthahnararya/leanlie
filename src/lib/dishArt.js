@@ -21,15 +21,9 @@ const FALLBACK = {
   shapes: `<ellipse cx="100" cy="128" rx="58" ry="6" fill="#000" opacity=".08"/><path d="M38 74h124a62 46 0 0 1-124 0z" fill="#1F5C3F"/><ellipse cx="100" cy="74" rx="62" ry="11" fill="#74B896"/><circle cx="82" cy="72" r="6" fill="#EE8FA8"/><circle cx="104" cy="70" r="6" fill="#F2C94C"/><circle cx="124" cy="73" r="6" fill="#fff"/>`,
 }
 
-const cache = new Map()
-
 export function dishArt(name = '') {
-  if (cache.has(name)) return cache.get(name)
-  const lower = name.toLowerCase()
-  const art = ART.find((a) => a.match.test(lower)) || FALLBACK
+  const art = ART.find((a) => a.match.test(name.toLowerCase())) || FALLBACK
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150"><rect width="200" height="150" fill="${art.background}"/>${art.shapes}</svg>`
-  const url = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
-  cache.set(name, url)
-  return url
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
 
