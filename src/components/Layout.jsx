@@ -88,7 +88,7 @@ export default function Layout() {
         </NavLink>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center gap-2 bg-pine-700 px-4 py-2.5 text-white md:hidden">
+      <header className={cx('sticky top-0 z-30 flex items-center gap-2 bg-pine-700 px-4 py-2.5 text-white md:hidden', pathname === '/' && 'hidden')}>
         <Logo small />
         <NavLink
           to="/chef"

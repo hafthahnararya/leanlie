@@ -12,6 +12,8 @@ import CaloriesCard from './CaloriesCard'
 import BodyProgressCard from './BodyProgressCard'
 import DayLog from './DayLog'
 import MealIdea, { pickIdea } from './MealIdea'
+import MobileToday from './MobileToday'
+import { currentAccount } from '../../lib/session'
 import useStoredState from '../../hooks/useStoredState'
 import { KEYS, SEED } from '../../data/seed'
 import { addPortion, editPortion, removePortion, logsOn, caloriesOn } from '../../lib/logbook'
@@ -87,21 +89,38 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" subtitle="Your day at a glance">
-        <DayPicker value={date} onChange={selectDate} />
-        <Button variant="ghost" to="/scan" data-tour="scan" className="hidden md:inline-flex">
-          <Icon name="upload" size={18} />
-          Upload photo
-        </Button>
-        <Button data-tour="log-meal" onClick={() => openLog()}>
-          <Icon name="plus" size={18} />
-          Log meal
-        </Button>
-      </PageHeader>
+      <MobileToday
+        account={currentAccount()}
+        date={date}
+        onSelectDate={selectDate}
+        eaten={eaten}
+        totals={totals}
+        goals={goals}
+        hasDetail={hasDetail}
+        weights={weights}
+        profile={settings.profile}
+        logs={logs}
+        history={history}
+        onLog={() => openLog()}
+      />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="hidden md:block">
+        <PageHeader title="Dashboard" subtitle="Your day at a glance">
+          <DayPicker value={date} onChange={selectDate} />
+          <Button variant="ghost" to="/scan" data-tour="scan" className="hidden md:inline-flex">
+            <Icon name="upload" size={18} />
+            Upload photo
+          </Button>
+          <Button data-tour="log-meal" onClick={() => openLog()}>
+            <Icon name="plus" size={18} />
+            Log meal
+          </Button>
+        </PageHeader>
+      </div>
+
+      <div className="mt-4 grid items-start gap-4 md:mt-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 gap-4">
-          <Card data-tour="today" className="border-[#bfd9c5] bg-[#e9f4ea] px-[22px]">
+          <Card data-tour="today" className="hidden border-[#bfd9c5] bg-[#e9f4ea] px-[22px] md:block">
             <CardTitle title={relativeDay(date)} />
             <div className="grid justify-items-center gap-6 md:grid-cols-[160px_minmax(0,1fr)] md:items-start md:justify-items-stretch">
               <CalorieRing eaten={eaten} goal={goals.kcal} />
@@ -117,13 +136,13 @@ export default function Dashboard() {
             <div data-tour="calories" className="min-w-0">
               <CaloriesCard logs={logs} history={history} goal={goals.kcal} selectedDate={date} onSelectDate={selectDate} />
             </div>
-            <div data-tour="body" className="min-w-0">
+            <div id="body" data-tour="body" className="min-w-0 scroll-mt-4">
               <BodyProgressCard weights={weights} profile={settings.profile} />
             </div>
           </div>
         </div>
 
-        <Card as="aside" data-tour="today-log" className="flex flex-col gap-5">
+        <Card as="aside" data-tour="today-log" className="order-first flex flex-col gap-5 lg:order-none">
           {isToday && <MealIdea meal={meal} idea={idea} kcalLeft={kcalLeft} onLog={logIdea} />}
           <section>
             <CardTitle
