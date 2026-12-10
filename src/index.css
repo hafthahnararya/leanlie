@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+/* Leanlie palette and type. Use them as normal Tailwind classes: bg-pine-700, text-muted, border-line… */
+@theme {
+  --font-sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Extra breakpoints on top of Tailwind's sm/md/lg/xl/2xl. */
+  --breakpoint-xs: 30rem; /* 480px */
+  --breakpoint-tab: 51.25rem; /* 820px */
+  --breakpoint-desk: 68.75rem; /* 1100px */
+  --breakpoint-wide: 93.75rem; /* 1500px */
+  --breakpoint-huge: 100rem; /* 1600px */
+
+  --color-pine-900: #15432c;
+  --color-pine-700: #1f5c3f;
+  --color-pine-500: #3f8f5f;
+  --color-pine-300: #9ccba8;
+  --color-pine-200: #cfe6d3;
+  --color-mint: #e7f3e8;
+  --color-paper: #f4f9f3;
+
+  --color-blush-700: #b23a5f;
+  --color-blush-500: #ee8fa8;
+  --color-blush-300: #f6bccb;
+  --color-blush-100: #fce4ea;
+  --color-berry: #8f2447;
+  --color-danger: #b8324f;
+
+  --color-gold: #e2b13c;
+  --color-amber: #a87208;
+  --color-teal: #2e86a6;
+
+  --color-ink: #16301f;
+  --color-muted: #4b6455;
+  --color-line: #d5e4d8;
+  --color-track: #dce7df;
+
+  --animate-blink: blink 1s infinite;
+
+  @keyframes blink {
+    0%,
+    60%,
+    100% {
+      opacity: 0.25;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-[15px] leading-normal text-ink antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blush-500);
+    outline-offset: 2px;
+  }
+
+  /* Native selects get the same chevron everywhere. */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F5C3F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
