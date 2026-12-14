@@ -10,7 +10,7 @@ import useStoredState from '../hooks/useStoredState'
 import { KEYS, SEED, DEFAULT_GOALS } from '../data/seed'
 import { clearAll } from '../lib/storage'
 import { currentAccount, signOut } from '../lib/session'
-import { downloadAccountsCsv, listAccounts, updateAccount } from '../lib/accounts'
+import { updateAccount } from '../lib/accounts'
 import { macroCalories } from '../lib/nutrition'
 import { kcal } from '../lib/format'
 
@@ -74,7 +74,6 @@ export default function Settings() {
   const [confirm, setConfirm] = useState(null)
   const { goals, profile, reminders } = settings
   const account = currentAccount()
-  const accountCount = listAccounts().length
 
   const setGoal = (key, value) => setSettings({ ...settings, goals: { ...goals, [key]: value } })
   const setProfile = (changes) => setSettings({ ...settings, profile: { ...profile, ...changes } })
@@ -182,18 +181,10 @@ export default function Settings() {
         <Card>
           <CardTitle title="Account" subtitle="Accounts are saved in this browser only" />
           {account && (
-            <p className="mb-3 text-sm">
-              Signed in as <b>{account.name}</b> <span className="text-muted">({account.email})</span>
-            </p>
-          )}
-          <p className="mb-3 text-sm text-muted">
-            {accountCount} {accountCount === 1 ? 'account' : 'accounts'} on this browser. Download them as a CSV file to open in Excel.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" size="sm" onClick={downloadAccountsCsv}>
-              Download accounts (.csv)
-            </Button>
-            {account && (
+            <>
+              <p className="mb-3 text-sm">
+                Signed in as <b>{account.name}</b> <span className="text-muted">({account.email})</span>
+              </p>
               <Button
                 variant="ghost"
                 size="sm"
@@ -204,8 +195,8 @@ export default function Settings() {
               >
                 Replay tutorial
               </Button>
-            )}
-          </div>
+            </>
+          )}
         </Card>
 
         <Card>

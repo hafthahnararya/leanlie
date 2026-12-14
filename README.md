@@ -30,7 +30,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 | Batches | Everything you cooked, grouped by day, with how much is left. |
 | Scan food | Phone: take a photo with the camera. Desktop: upload a photo. Then log the dish. |
 | Chef AI | Chat for cooking ideas, plus today's calorie budget. |
-| Settings | Goals, profile, reminders, download accounts as CSV, log out, reset demo data. |
+| Settings | Goals, profile, reminders, replay the tutorial, log out, reset demo data. |
 
 ## Desktop and mobile
 

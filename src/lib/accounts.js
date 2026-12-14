@@ -57,17 +57,3 @@ export function socialAccount(provider) {
   save(KEY, [...listAccounts(), account])
   return account
 }
-
-export function downloadAccountsCsv() {
-  const columns = ['name', 'email', 'password', 'provider', 'createdAt', 'goal', 'sex', 'age', 'heightCm', 'weightKg', 'activity', 'dailyKcal']
-  const rows = listAccounts().map((a) => {
-    const data = { ...a, ...a.profile }
-    return columns.map((c) => `"${String(data[c] ?? '').replaceAll('"', '""')}"`).join(',')
-  })
-  const csv = [columns.join(','), ...rows].join('\n')
-
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  link.download = 'accounts.csv'
-  link.click()
-}
