@@ -139,6 +139,7 @@ export default function ChefChat() {
           </div>
 
           <form
+            data-tour="chef-ask"
             className="flex gap-2.5 border-t border-line p-3.5"
             onSubmit={(e) => {
               e.preventDefault()

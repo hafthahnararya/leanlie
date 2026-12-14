@@ -27,7 +27,7 @@ export default function NutritionPanel({ recipe, onChange, onCook }) {
   else if (!recipe.cookedWeight) blocker = 'Pot + food must weigh more than the empty pot.'
 
   return (
-    <Card as="aside" className="lg:sticky lg:top-4">
+    <Card as="aside" data-tour="recipe-nutrition" className="lg:sticky lg:top-4">
       <small className="text-xs font-extrabold uppercase tracking-wider text-muted">Per serving</small>
       <div className="mb-0.5 mt-1 text-5xl font-extrabold leading-none text-pine-700 tabular-nums">
         {kcal(totals.kcal / recipe.servings)}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Icon from './Icon'
 import Mascot from './Mascot'
@@ -37,10 +37,17 @@ export default function Layout() {
 
   const [, refresh] = useState(0)
   const account = currentAccount()
-  const showTour = pathname === '/' && account && !account.tutorialDoneAt
+  // The tour starts on the dashboard, then stays open while it visits the other pages.
+  const [touring, setTouring] = useState(false)
+  const showTour = account && !account.tutorialDoneAt && (pathname === '/' || touring)
+
+  useEffect(() => {
+    if (showTour) setTouring(true)
+  }, [showTour])
 
   const finishTour = () => {
     updateAccount(account.id, { tutorialDoneAt: new Date().toISOString() })
+    setTouring(false)
     refresh((n) => n + 1)
     toast(`You’re all set${account.name ? `, ${account.name.split(' ')[0]}` : ''}. Happy cooking!`)
   }

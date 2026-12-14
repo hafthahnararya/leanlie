@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Mascot from './Mascot'
 import { cx } from './ui'
 
@@ -9,11 +10,11 @@ const STEPS = [
   { target: 'calories', title: 'Your week', text: 'Each bar is one day. The dashed line is your goal. Tap a bar to open that day.' },
   { target: 'body', title: 'Body progress', text: 'Your weight trend, BMI and body fat over time, next to your goal weight.' },
   { target: 'today-log', title: 'Meal idea and today’s log', text: 'A suggestion that fits the calories you have left, plus everything you’ve logged today.' },
-  { target: 'nav-recipes', title: 'Recipes', text: 'Write a recipe once with its ingredients, and Leanlie calculates the calories per 100 g.' },
-  { target: 'nav-batches', title: 'Batches', text: 'Cooked a pot? Weigh the whole thing once. Every portion you log after that is counted by grams.' },
-  { target: 'nav-chef', title: 'Chef AI', text: 'Not sure what to cook? Ask Chef AI for a meal that fits the calories you have left.' },
-  { target: 'nav-discover', title: 'Find recipes', text: 'Browse ideas by cuisine and diet, and save the ones you like.' },
-  { target: 'nav-settings', title: 'Your account', text: 'Open Settings to change your goals, profile and reminders, log out, or replay this tutorial.' },
+  { path: '/discover', target: 'discover-card', title: 'Find recipes', text: 'Browse dishes with their calories. Tap Save to copy one into your recipes.' },
+  { path: '/recipes', target: 'recipe-nutrition', title: 'Recipes', text: 'Add ingredients and Leanlie works out the calories per serving and per 100 g. Weigh the cooked pot to make it a batch.' },
+  { path: '/batches', target: 'batch', title: 'Batches', text: 'Every pot you cooked and how much is left. Log a portion by weight from its card.' },
+  { path: '/chef', target: 'chef-ask', title: 'Chef AI', text: 'Not sure what to cook? Ask here. Chef AI keeps the calories you have left today in mind.' },
+  { path: '/', target: 'nav-settings', title: 'Your account', text: 'Open Settings to change your goals, profile and reminders, log out, or replay this tutorial.' },
 ]
 
 export default function Tour({ onDone }) {
@@ -29,16 +30,32 @@ export default function Tour({ onDone }) {
     }
   }, [])
 
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const path = step.path || '/'
+  const onPage = path === '/' ? pathname === '/' : pathname.startsWith(path)
+
   useEffect(() => {
-    const elements = document.querySelectorAll(`[data-tour="${step.target}"]`)
-    const el = [...elements].find((e) => e.offsetWidth > 0)
-    if (!el) {
-      setBox(null)
+    setBox(null)
+    if (!onPage) {
+      navigate(path)
       return
     }
-    el.scrollIntoView({ block: 'center' })
-    setBox(el.getBoundingClientRect())
-  }, [step])
+    // The page may still be rendering after a move, so look for the target a few times.
+    let tries = 0
+    let timer
+    const find = () => {
+      const el = [...document.querySelectorAll(`[data-tour="${step.target}"]`)].find((e) => e.offsetWidth > 0)
+      if (el) {
+        el.scrollIntoView({ block: 'center' })
+        setBox(el.getBoundingClientRect())
+      } else if (tries++ < 20) {
+        timer = setTimeout(find, 50)
+      }
+    }
+    find()
+    return () => clearTimeout(timer)
+  }, [step, onPage, path, navigate])
 
   function next() {
     if (last) onDone()

@@ -39,7 +39,7 @@ function BatchCard({ batch, onLog, onDiscard, onPhoto }) {
   const age = daysBetween(batch.cookedOn, today())
 
   return (
-    <article className="flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white sm:w-[300px]">
+    <article data-tour="batch" className="flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white sm:w-[300px]">
       <div className="relative aspect-[16/10] bg-mint">
         <DishImage src={batch.photo || batch.image} name={batch.name} alt={batch.name} className="block h-full w-full object-cover" />
         <label className="absolute bottom-2.5 right-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/95 px-[11px] py-[5px] text-xs font-extrabold text-pine-700">

@@ -124,7 +124,7 @@ export default function Discover() {
             {results.map((item) => {
               const savedId = saved[item.id] && recipes.some((r) => r.id === saved[item.id]) ? saved[item.id] : null
               return (
-                <Card as="article" key={item.id} className="group flex flex-col overflow-hidden p-0">
+                <Card as="article" key={item.id} data-tour="discover-card" className="group flex flex-col overflow-hidden p-0">
                   <div className="relative aspect-square overflow-hidden">
                     <DishImage
                       src={item.image}
