@@ -143,7 +143,7 @@ export default function MobileToday({ account, date, eaten, totals, goals, hasDe
   const name = account?.name && !account.name.endsWith(' user') ? account.name.split(' ')[0] : null
 
   return (
-    <div className="grid gap-4 md:hidden">
+    <div className="grid grid-cols-1 gap-4 md:hidden">
       <div className="flex items-center gap-3">
         <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-mint">
           <Mascot size={40} />
